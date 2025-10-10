@@ -78,7 +78,7 @@ class TodoQueryRepositoryTest {
 
       // Given
       String todoTitle = TODO_TITLE_PREFIX + "_1";
-      TodoDto.Request todoRequest = TodoDto.Request.of(todoTitle, null, null);
+      TodoDto.Request todoRequest = TodoDto.Request.of(todoTitle,  null);
 
       // When
       List<TodoDto.Response> todoList = todoQueryRepository.selectTodoList(todoRequest);
@@ -128,8 +128,7 @@ class TodoQueryRepositoryTest {
 
       // Given
       String todoTitle = TODO_TITLE_PREFIX + "_1";
-      String todoDescription = TODO_DESCRIPTION_PREFIX + "_1";
-      TodoDto.Request todoRequest = TodoDto.Request.of(todoTitle, todoDescription, false);
+      TodoDto.Request todoRequest = TodoDto.Request.of(todoTitle,  false);
 
       // When
       List<TodoDto.Response> todoList = todoQueryRepository.selectTodoList(todoRequest);

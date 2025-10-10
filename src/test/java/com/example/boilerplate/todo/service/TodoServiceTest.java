@@ -75,8 +75,7 @@ class TodoServiceTest {
 
       // Given
       String todoTitle = TODO_TITLE_PREFIX + "_1";
-      String todoDescription = TODO_DESCRIPTION_PREFIX + "_1";
-      TodoDto.Request todoRequest = TodoDto.Request.of(todoTitle, todoDescription, true);
+      TodoDto.Request todoRequest = TodoDto.Request.of(todoTitle,  true);
 
       // When
       List<TodoDto.Response> todoList = todoService.getTodoList(todoRequest);

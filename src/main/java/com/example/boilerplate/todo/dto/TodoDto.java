@@ -1,6 +1,7 @@
 package com.example.boilerplate.todo.dto;
 
 import com.example.boilerplate.common.dto.PageDto;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 import lombok.AllArgsConstructor;
@@ -22,22 +23,19 @@ public class TodoDto {
 
     private Long id;
     private String title;
-    private String description;
     private Boolean completed;
 
-    public static TodoDto.Request of(Long id, String title, String description, Boolean completed) {
+    public static TodoDto.Request of(Long id, String title, Boolean completed) {
       return TodoDto.Request.builder()
           .id(id)
           .title(title)
-          .description(description)
           .completed(completed)
           .build();
     }
 
-    public static TodoDto.Request of(String title, String description, Boolean completed) {
+    public static TodoDto.Request of(String title, Boolean completed) {
       return TodoDto.Request.builder()
           .title(title)
-          .description(description)
           .completed(completed)
           .build();
     }
@@ -160,8 +158,10 @@ public class TodoDto {
 
     private Long id;
     private String title;
+    @JsonIgnore
     private String description;
     private Boolean completed;
+    @JsonIgnore
     private TodoDto.Member member;
   }
 

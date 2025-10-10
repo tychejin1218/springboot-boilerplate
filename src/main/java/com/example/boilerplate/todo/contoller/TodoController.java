@@ -39,10 +39,9 @@ public class TodoController implements TodoControllerDocs {
   @Override
   public BaseResponse<List<TodoDto.Response>> getTodos(
       @RequestParam(value = "title", required = false) String title,
-      @RequestParam(value = "description", required = false) String description,
       @RequestParam(value = "completed", required = false) Boolean completed) {
     return BaseResponse.ok(
-        todoService.getTodoList(TodoDto.Request.of(title, description, completed)));
+        todoService.getTodoList(TodoDto.Request.of(title, completed)));
   }
 
   /**

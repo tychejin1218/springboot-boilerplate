@@ -28,17 +28,15 @@ public interface TodoControllerDocs {
           schema = @Schema(implementation = TodoDto.Response.class),
           examples = @ExampleObject(
               value = """
-                  {"statusCode": "200", "message": "성공", "data": [{"id": 2, "title": "Spring Boot DevTools 설정", "description": "개발 환경에서 자동 리로드 설정", "completed": true}]}
+                  {"statusCode": "200", "message": "성공", "data": [{"id": 2, "title": "Spring Boot DevTools 설정", "completed": true}]}
                   """
           )
       )
   )
   @Parameter(name = "title", description = "제목", example = "spring")
-  @Parameter(name = "description", description = "내용", example = "설정")
   @Parameter(name = "completed", description = "완료 여부", example = "true")
   BaseResponse<List<TodoDto.Response>> getTodos(
       @RequestParam(value = "title", required = false) String title,
-      @RequestParam(value = "description", required = false) String description,
       @RequestParam(value = "completed", required = false) Boolean completed);
 
   @Operation(summary = "특정 할 일 조회")

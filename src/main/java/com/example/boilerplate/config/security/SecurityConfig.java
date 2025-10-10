@@ -46,6 +46,8 @@ public class SecurityConfig {
                 .requestMatchers("/api-docs/**", "/swagger-ui/**", "/swagger-ui.html")
                 .permitAll()
                 .requestMatchers("/sign/signin", "/sign/signup").permitAll()
+                // TODO: 임시로 허용
+                .requestMatchers("/todo/**", "/todos/**").permitAll()
                 .requestMatchers("/admin").hasRole("ADMIN")
                 .requestMatchers("/user").hasRole("USER")
                 .anyRequest().authenticated()

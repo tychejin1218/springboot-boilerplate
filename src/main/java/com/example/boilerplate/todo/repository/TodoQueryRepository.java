@@ -47,9 +47,6 @@ public class TodoQueryRepository {
     if (StringUtils.hasText(todoRequest.getTitle())) {
       builder.and(todoEntity.title.contains(todoRequest.getTitle()));
     }
-    if (StringUtils.hasText(todoRequest.getDescription())) {
-      builder.and(todoEntity.description.contains(todoRequest.getDescription()));
-    }
     if (todoRequest.getCompleted() != null) {
       builder.and(todoEntity.completed.eq(todoRequest.getCompleted()));
     }
