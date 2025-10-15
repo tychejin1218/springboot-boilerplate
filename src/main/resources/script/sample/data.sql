@@ -1,5 +1,5 @@
 insert
-into member (email, name, password, role)
+into sample.member (email, name, password, role)
 values ('admin@example.com', '관리자', '$2a$10$Lwhekcxdlct9AJXV1JD3DO8/EIP7a73fqq80Lm9sbMbI.wQegv2ee',
         'ROLE_ADMIN'),
        ('user@example.com', '사용자', '$2a$10$Lwhekcxdlct9AJXV1JD3DO8/EIP7a73fqq80Lm9sbMbI.wQegv2ee',
@@ -8,7 +8,7 @@ values ('admin@example.com', '관리자', '$2a$10$Lwhekcxdlct9AJXV1JD3DO8/EIP7a7
         'ROLE_USER');
 
 insert
-into todo (member_id, title, description, completed)
+into sample.todo (member_id, title, description, completed)
 values
     -- admin
     ('1', 'Spring Boot 시작하기', 'Spring Boot의 기본 개념과 설정 학습', false),
