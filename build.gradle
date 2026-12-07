@@ -96,14 +96,18 @@ dependencies {
     runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.12.6'
 }
 
-// JUnit Platform 사용하도록 설정
-test {
-    useJUnitPlatform()
-}
+// 단위 테스트는 항상 실행한다.
+// @Tag("integration") 테스트는 로컬 MySQL(sample DB)과 Redis 클러스터에 실제로 접속하므로
+// -Pintegration 옵션을 줄 때만 실행한다.
+// 예) ./gradlew test -Pintegration
+def integrationEnabled = project.hasProperty('integration')
 
-// 빌드 시 테스트가 실행되지 않도록 설정
 tasks.withType(Test).configureEach {
-    enabled = false
+    useJUnitPlatform {
+        if (!integrationEnabled) {
+            excludeTags 'integration'
+        }
+    }
 }
 
 clean {

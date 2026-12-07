@@ -13,6 +13,7 @@
 * [Response Format](#Response-Format)
 * [Response Code](#Response-Code)
 * [Static Analysis Tools](#static-analysis-tools)
+* [Test](#test)
 
 ---
 
@@ -219,3 +220,14 @@ PMD는 코드 품질 유지 및 코드 스타일 규칙 적용을 위한 정적 
 * **Version**: 7.21.0
 * **Configuration**:
     * `config/pmd/custom-ruleset.xml`: PMD 규칙을 정의한 설정 파일입니다.
+
+### Test
+
+```bash
+./gradlew build                # 컴파일 + Checkstyle + PMD + 단위 테스트
+./gradlew test -Pintegration   # 통합 테스트 포함 전체 실행
+```
+
+* 단위 테스트는 빌드할 때 항상 실행됩니다.
+* `@Tag("integration")` 이 붙은 `@SpringBootTest` 테스트는 `local` 프로파일의 MySQL(`sample` DB)과 Redis 클러스터에 실제로 접속합니다. 인프라를 띄운 뒤 `-Pintegration` 옵션으로 실행합니다.
+* GitHub Actions(`.github/workflows/ci.yml`)는 push 와 PR 마다 `./gradlew build` 를 실행합니다. 통합 테스트는 CI 에서 실행하지 않습니다.
