@@ -1,6 +1,6 @@
 plugins {
-    id 'org.springframework.boot' version '3.4.0'
-    id 'io.spring.dependency-management' version '1.1.6'
+    id 'org.springframework.boot' version '4.2.0'
+    id 'io.spring.dependency-management' version '1.1.7'
     id 'java'
     id 'checkstyle'
     id 'pmd'
@@ -11,12 +11,12 @@ version = '0.0.1-SNAPSHOT'
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(17)
+        languageVersion = JavaLanguageVersion.of(25)
     }
 }
 
 jar {
-    enabled(false)
+    enabled = false
 }
 
 bootJar {
@@ -30,6 +30,10 @@ configurations {
     }
 }
 
+ext {
+    querydslVersion = '7.7'
+}
+
 repositories {
     mavenCentral()
 }
@@ -37,14 +41,16 @@ repositories {
 dependencies {
     // Spring Boot
     implementation 'org.springframework.boot:spring-boot-starter-web'
-    implementation 'org.springframework.boot:spring-boot-starter-aop'
+    implementation 'org.springframework.boot:spring-boot-starter-aspectj'
     implementation 'org.springframework.boot:spring-boot-starter-validation'
     implementation 'org.springframework.boot:spring-boot-starter-security'
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+    testImplementation 'org.springframework.security:spring-security-test'
     annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor'
 
     // SpringDoc OpenAPI
-    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.5'
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.0'
 
     // Javax Annotation
     implementation 'jakarta.annotation:jakarta.annotation-api'
@@ -57,16 +63,18 @@ dependencies {
     implementation 'com.github.ulisesbocchio:jasypt-spring-boot-starter:3.0.5'
 
     // Database
-    implementation 'org.mybatis.spring.boot:mybatis-spring-boot-starter:3.0.4'
+    implementation 'org.mybatis.spring.boot:mybatis-spring-boot-starter:4.1.0'
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
 
     // MySQL
     implementation 'com.mysql:mysql-connector-j:9.1.0'
 
     // QueryDSL
-    implementation 'com.querydsl:querydsl-core'
-    implementation 'com.querydsl:querydsl-jpa:5.1.0:jakarta'
-    annotationProcessor("com.querydsl:querydsl-apt:${dependencyManagement.importedProperties['querydsl.version']}:jakarta")
+    // 원본 com.querydsl 5.x 는 릴리스가 멈춰 Hibernate 7 대응이 늦어 OpenFeign 이 유지보수하는 포크로 교체한다.
+    // 패키지명(com.querydsl.*)은 그대로라 코드 변경이 없다.
+    implementation "io.github.openfeign.querydsl:querydsl-core:${querydslVersion}"
+    implementation "io.github.openfeign.querydsl:querydsl-jpa:${querydslVersion}"
+    annotationProcessor "io.github.openfeign.querydsl:querydsl-apt:${querydslVersion}:jpa"
     annotationProcessor 'jakarta.persistence:jakarta.persistence-api'
     annotationProcessor 'jakarta.annotation:jakarta.annotation-api'
 
@@ -109,7 +117,7 @@ checkstyle {
     ignoreFailures = false
     maxWarnings = 0
     reportsDir = file(project.layout.buildDirectory.dir("checkstyle-output").get().asFile.path)
-    toolVersion = '10.20.0'
+    toolVersion = '12.3.1'
 }
 
 checkstyleMain {
@@ -125,7 +133,7 @@ pmd {
     consoleOutput = true
     ignoreFailures = false
     reportsDir = file(project.layout.buildDirectory.dir("pmd-output").get().asFile.path)
-    toolVersion = '7.7.0'
+    toolVersion = '7.21.0'
 }
 
 pmdMain {

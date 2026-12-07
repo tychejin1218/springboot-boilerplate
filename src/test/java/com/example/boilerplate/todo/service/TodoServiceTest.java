@@ -10,7 +10,6 @@ import com.example.boilerplate.common.type.ApiStatus;
 import com.example.boilerplate.domain.entity.TodoEntity;
 import com.example.boilerplate.domain.repository.TodoRepository;
 import com.example.boilerplate.todo.dto.TodoDto;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.persistence.EntityManager;
 import java.util.List;
 import java.util.UUID;
@@ -30,6 +29,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.domain.Page;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.ObjectMapper;
 
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @Slf4j

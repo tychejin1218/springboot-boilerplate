@@ -2,11 +2,13 @@
 jasypt:
   encryptor:
     bean: jasyptStringEncryptor
-    password: gYnK0KZ/3UonUIRzdEHIWiy87fie0dZcIUrDH1KNK1zq24Dg2K18FftH/m1TCVoC
+    # 필수. 환경변수 JASYPT_ENCRYPTOR_PASSWORD 로 주입 (datasource 의 ENC(...) 값을 암호화한 키)
+    password: ${JASYPT_ENCRYPTOR_PASSWORD}
 
 # JWT 설정
 jwt:
-  secret-key: 055b0be94bd8c5f8967a7cda82855770486892cb727d9c544055e4f83380bcda
+  # 필수. 환경변수 JWT_SECRET 로 주입 (32바이트 이상 랜덤 Base64URL, 예: openssl rand -base64 48 | tr '+/' '-_')
+  secret-key: ${JWT_SECRET}
 
 # SpringDoc 설정
 springdoc:

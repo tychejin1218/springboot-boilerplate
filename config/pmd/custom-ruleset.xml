@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <ruleset name="CustomRules">
 
-  <!-- https://pmd.sourceforge.io/pmd-7.7.0/pmd_rules_java.html -->
+  <!-- https://pmd.sourceforge.io/pmd-7.21.0/pmd_rules_java.html -->
   <description>
     daekyo development team ruleset
   </description>
@@ -45,7 +45,6 @@
 
   <!-- Design -->
   <rule ref="category/java/design.xml">
-    <exclude name="AvoidCatchingGenericException"/>
     <exclude name="AvoidRethrowingException"/>
     <exclude name="AvoidThrowingRawExceptionTypes"/>
     <exclude name="CognitiveComplexity"/>
@@ -55,6 +54,8 @@
     <exclude name="LawOfDemeter"/>
     <exclude name="NcssCount"/>
     <exclude name="NPathComplexity"/>
+    <!-- PMD 7.x 신규 규칙. Spring @Configuration 의 package-private 클래스에서 public @Bean 메서드를 허용 -->
+    <exclude name="PublicMemberInNonPublicType"/>
     <exclude name="SignatureDeclareThrowsException"/>
     <exclude name="UseUtilityClass"/>
   </rule>
@@ -89,7 +90,11 @@
   <!-- Error Prone -->
   <rule ref="category/java/errorprone.xml">
     <exclude name="AssignmentInOperand"/>
+    <!-- PMD 7.x 에서 design 카테고리에서 errorprone 으로 이동 -->
+    <exclude name="AvoidCatchingGenericException"/>
     <exclude name="EmptyCatchBlock"/>
+    <!-- PMD 7.x 신규 규칙. JJWT API 가 java.util.Date 를 요구하므로 제외 -->
+    <exclude name="ReplaceJavaUtilDate"/>
   </rule>
 
   <!-- Multithreading -->

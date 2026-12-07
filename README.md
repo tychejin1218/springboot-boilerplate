@@ -5,6 +5,7 @@
 * [개요](#개요)
 * [개발 환경](#개발-환경)
 * [Library](#library)
+* [필수 환경변수](#필수-환경변수)
 * [Profile](#profile)
 * [Package](#package)
 * [Filename Prefix and Suffix](#Filename-Prefix-and-Suffix)
@@ -22,9 +23,9 @@ Spring Boot를 기반으로 한 Boilerplate 프로젝트입니다. 개발 초기
 ### 개발 환경
 
 - **IDE**: IntelliJ IDEA 2024.2
-- **JDK**: 17
-- **Spring Boot**: 3.4.0
-- **Build Tool**: Gradle 8.10.2
+- **JDK**: 25
+- **Spring Boot**: 4.2.0
+- **Build Tool**: Gradle 9.3.0
 - **MySQL**: Docker 컨테이너에서 실행되며, 설정은 `docker.compose` 폴더에 `docker-compose.yml`에 정의
 - **Redis**: Docker 컨테이너에서 실행되며, 설정은 `docker.compose` 폴더에 `docker-compose.yml`에 정의
 - **샘플 데이터 파일 경로**: `script/sample/data.sql` 및 `schema.sql`
@@ -36,12 +37,12 @@ Spring Boot를 기반으로 한 Boilerplate 프로젝트입니다. 개발 초기
 
 * **Spring Boot**
     - `spring-boot-starter-web`: 웹 애플리케이션 개발을 위한 기본 설정과 의존성 제공
-    - `spring-boot-starter-aop`: AOP(Aspect-Oriented Programming) 지원
+    - `spring-boot-starter-aspectj`: AOP(Aspect-Oriented Programming) 지원 (Boot 4 에서 `spring-boot-starter-aop` 에서 이름 변경)
     - `spring-boot-starter-validation`: 데이터 유효성 검증 지원
     - `spring-boot-starter-security`: 보안 기능 제공
     - `spring-boot-configuration-processor`: 애플리케이션 구성 프로세서
     - `spring-boot-starter-tomcat`: 임베디드 Tomcat 지원 (runtime 전용)
-    - `spring-boot-starter-test`: 테스트 지원
+    - `spring-boot-starter-test`, `spring-boot-starter-webmvc-test`, `spring-security-test`: 테스트 지원
 
 * **Jasypt**
     - `jasypt-spring-boot-starter`: 속성값 암호화를 위한 기능 제공
@@ -51,7 +52,7 @@ Spring Boot를 기반으로 한 Boilerplate 프로젝트입니다. 개발 초기
     - `spring-boot-starter-data-jpa`: Spring Data JPA 지원
     - `mysql-connector-j`: MySQL 데이터베이스 커넥터
 
-* **QueryDSL**
+* **QueryDSL** (OpenFeign fork `io.github.openfeign.querydsl` 7.x, 패키지명은 `com.querydsl.*` 그대로)
     - `querydsl-core`: QueryDSL의 주요 기능 모듈
     - `querydsl-jpa`: QueryDSL JPA 모듈
     - `querydsl-apt`: QueryDSL 어노테이션 프로세서
@@ -77,6 +78,20 @@ Spring Boot를 기반으로 한 Boilerplate 프로젝트입니다. 개발 초기
     - `jjwt-api`: JWT 기능 제공
     - `jjwt-impl`: JWT 구현체 라이브러리 (runtime 전용)
     - `jjwt-jackson`: JWT와 Jackson 통합 라이브러리 (runtime 전용)
+
+---
+
+### 필수 환경변수
+
+시크릿은 저장소에 두지 않고 환경변수로 주입합니다. 변수 목록은 루트의 `.env.example` 을 참고합니다 (`.env` 는 커밋하지 않음).
+
+| 변수 | 용도 | local | dev / stg / prd |
+|------|------|-------|-----------------|
+| `JWT_SECRET` | JWT 서명 키 (32바이트 이상 랜덤 Base64URL, 예: `openssl rand -base64 48 \| tr '+/' '-_'`) | 더미 기본값 사용 가능 | 필수 (기본값 없음) |
+| `JASYPT_ENCRYPTOR_PASSWORD` | Jasypt 마스터 키 (`ENC(...)` 값 복호화) | 로컬 전용 기본값 사용 가능 | 필수 (기본값 없음, 없으면 기동 실패) |
+
+> **주의**: 이전 버전에서 커밋된 Jasypt 키와 JWT 키는 git 히스토리에 그대로 남아 있습니다.
+> 이 템플릿을 복제해 사용하는 팀은 반드시 자체 키를 새로 생성하고, `datasource-*.yml` 의 `ENC(...)` 값도 새 키로 다시 암호화해야 합니다.
 
 ---
 
@@ -192,7 +207,7 @@ Spring Boot를 기반으로 한 Boilerplate 프로젝트입니다. 개발 초기
 
 Checkstyle은 코드 스타일 유지를 위한 정적 코드 분석 도구입니다.
 
-* **Version**: 10.20.0
+* **Version**: 12.3.1
 * **Configuration**:
     * `config/checkstyle/google-checkstyle.xml`: Google 스타일 가이드를 따르는 Checkstyle 규칙을 정의한 설정 파일입니다.
     * `config/checkstyle/checkstyle-suppressions.xml`: 특정 경고나 규칙 위반을 억제하기 위한 설정 파일입니다.
@@ -201,6 +216,6 @@ Checkstyle은 코드 스타일 유지를 위한 정적 코드 분석 도구입�
 
 PMD는 코드 품질 유지 및 코드 스타일 규칙 적용을 위한 정적 코드 분석 도구입니다.
 
-* **Version**: 7.7.0
+* **Version**: 7.21.0
 * **Configuration**:
     * `config/pmd/custom-ruleset.xml`: PMD 규칙을 정의한 설정 파일입니다.

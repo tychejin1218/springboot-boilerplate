@@ -46,3 +46,9 @@ out/
 
 ### QueryDSL Generated File ###
 /src/main/generated/
+
+### 환경변수 / OS ###
+.env
+.env.*
+!.env.example
+.DS_Store

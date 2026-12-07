@@ -28,7 +28,7 @@ main:
   jpa:
     generate-ddl: false
     show-sql: false
-    database-platform: org.hibernate.dialect.MySQL8Dialect
+    database-platform: org.hibernate.dialect.MySQLDialect
     properties:
       hibernate:
         show_sql: false

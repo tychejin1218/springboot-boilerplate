@@ -5,7 +5,6 @@ import com.example.boilerplate.common.constants.Constants;
 import com.example.boilerplate.common.response.BaseResponse;
 import com.example.boilerplate.todo.dto.TodoDto;
 import com.example.boilerplate.todo.service.TodoService;
-import com.fasterxml.jackson.core.type.TypeReference;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +18,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import tools.jackson.core.type.TypeReference;
 
 @Slf4j
 @RequiredArgsConstructor
