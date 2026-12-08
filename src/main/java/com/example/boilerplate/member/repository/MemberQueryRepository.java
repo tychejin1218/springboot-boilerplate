@@ -5,7 +5,6 @@ import com.example.boilerplate.common.exception.ApiException;
 import com.example.boilerplate.common.type.ApiStatus;
 import com.example.boilerplate.domain.entity.MemberEntity;
 import com.example.boilerplate.domain.entity.QMemberEntity;
-import com.example.boilerplate.domain.entity.QTodoEntity;
 import com.example.boilerplate.member.dto.MemberDto;
 import com.example.boilerplate.member.dto.MemberDto.Request;
 import com.example.boilerplate.member.dto.MemberDto.Response;
@@ -42,7 +41,6 @@ public class MemberQueryRepository {
   public List<Response> selectMemberList(Request memberRequest) {
 
     QMemberEntity memberEntity = QMemberEntity.memberEntity;
-    QTodoEntity todoEntity = QTodoEntity.todoEntity;
 
     // 동적 조회 조건 생성
     BooleanBuilder builder = new BooleanBuilder();
@@ -56,8 +54,6 @@ public class MemberQueryRepository {
     // QueryDSL로 목록 조회
     List<MemberEntity> memberEntityList = jpaQueryFactory
         .selectFrom(memberEntity)
-        .leftJoin(todoEntity)
-        .on(memberEntity.id.eq(todoEntity.memberId))
         .where(builder)
         .orderBy(memberEntity.id.desc())
         .setHint(Constants.HIBERNATE_SQL_COMMENT, "MemberQueryRepository.getMemberList")
@@ -76,7 +72,6 @@ public class MemberQueryRepository {
   public Page<MemberDto.Response> selectPagedMemberList(MemberDto.PageRequest pageRequest) {
 
     QMemberEntity memberEntity = QMemberEntity.memberEntity;
-    QTodoEntity todoEntity = QTodoEntity.todoEntity;
 
     // 동적 조회 조건 생성
     BooleanBuilder builder = new BooleanBuilder();
@@ -90,8 +85,6 @@ public class MemberQueryRepository {
     // QueryDSL로 목록 조회
     List<MemberEntity> memberEntityList = jpaQueryFactory
         .selectFrom(memberEntity)
-        .leftJoin(todoEntity)
-        .on(memberEntity.id.eq(todoEntity.memberId))
         .where(builder)
         .offset(pageRequest.pageRequest().getOffset())
         .limit(pageRequest.pageRequest().getPageSize())
@@ -103,8 +96,6 @@ public class MemberQueryRepository {
     long totalCount = jpaQueryFactory
         .select(memberEntity.count())
         .from(memberEntity)
-        .leftJoin(todoEntity)
-        .on(memberEntity.id.eq(todoEntity.memberId))
         .where(builder)
         .setHint(Constants.HIBERNATE_SQL_COMMENT, "MemberQueryRepository.getPagedMemberCount")
         .fetchOne();

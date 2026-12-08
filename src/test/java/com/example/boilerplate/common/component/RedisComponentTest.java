@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.example.boilerplate.support.IntegrationTestSupport;
 import java.util.concurrent.TimeUnit;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -27,7 +28,7 @@ import tools.jackson.core.type.TypeReference;
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @Tag("integration")
 @SpringBootTest
-class RedisComponentTest {
+class RedisComponentTest extends IntegrationTestSupport {
 
   @Autowired
   RedisComponent redisComponent;

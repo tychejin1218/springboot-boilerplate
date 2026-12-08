@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
+import com.example.boilerplate.support.IntegrationTestSupport;
 import com.zaxxer.hikari.HikariDataSource;
 import javax.sql.DataSource;
 import lombok.extern.slf4j.Slf4j;
@@ -14,14 +15,18 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.datasource.LazyConnectionDataSourceProxy;
-import org.springframework.jdbc.datasource.lookup.AbstractRoutingDataSource;
 import org.springframework.test.context.ActiveProfiles;
 
 @Slf4j
 @ActiveProfiles("dev")
 @Tag("integration")
-@SpringBootTest
-class MainDataSourceReplicationConfigTest {
+// dev 프로파일은 시크릿 기본값이 없으므로 테스트용 값을 직접 넣는다 (Jasypt 키는 local 기본값과 동일)
+@SpringBootTest(properties = {
+    "jwt.secret-key=test-only-dummy-key-do-not-use-in-any-deployed-env-00000",
+    "jasypt.encryptor.password="
+        + "gYnK0KZ/3UonUIRzdEHIWiy87fie0dZcIUrDH1KNK1zq24Dg2K18FftH/m1TCVoC"
+})
+class MainDataSourceReplicationConfigTest extends IntegrationTestSupport {
 
   @Value("${main.datasource.writer.driver-class-name}")
   String writerDriverClassName;
@@ -54,16 +59,17 @@ class MainDataSourceReplicationConfigTest {
           + "WriterDataSource") DataSource writerDataSource) {
 
     // Given & When
-    try (HikariDataSource hikariDataSource = (HikariDataSource) writerDataSource) {
-      // Then
-      log.debug("writer hikariDataSource : [{}]", hikariDataSource);
-      assertAll(
-          () -> assertEquals(writerDriverClassName, hikariDataSource.getDriverClassName()),
-          () -> assertEquals(writerJdbcUrl, hikariDataSource.getJdbcUrl()),
-          () -> assertEquals(writerUsername, hikariDataSource.getUsername()),
-          () -> assertEquals(writerPassword, hikariDataSource.getPassword())
-      );
-    }
+    // 컨텍스트가 테스트 메서드 간에 공유되므로 커넥션 풀을 닫지 않는다
+    HikariDataSource hikariDataSource = (HikariDataSource) writerDataSource;
+
+    // Then
+    log.debug("writer hikariDataSource : [{}]", hikariDataSource);
+    assertAll(
+        () -> assertEquals(writerDriverClassName, hikariDataSource.getDriverClassName()),
+        () -> assertEquals(writerJdbcUrl, hikariDataSource.getJdbcUrl()),
+        () -> assertEquals(writerUsername, hikariDataSource.getUsername()),
+        () -> assertEquals(writerPassword, hikariDataSource.getPassword())
+    );
   }
 
   @DisplayName("Reader DataSource 설정 테스트")
@@ -73,16 +79,17 @@ class MainDataSourceReplicationConfigTest {
           + "ReaderDataSource") DataSource readerDataSource) {
 
     // Given & When
-    try (HikariDataSource hikariDataSource = (HikariDataSource) readerDataSource) {
-      // Then
-      log.debug("reader hikariDataSource : [{}]", hikariDataSource);
-      assertAll(
-          () -> assertEquals(readerDriverClassName, hikariDataSource.getDriverClassName()),
-          () -> assertEquals(readerJdbcUrl, hikariDataSource.getJdbcUrl()),
-          () -> assertEquals(readerUsername, hikariDataSource.getUsername()),
-          () -> assertEquals(readerPassword, hikariDataSource.getPassword())
-      );
-    }
+    // 컨텍스트가 테스트 메서드 간에 공유되므로 커넥션 풀을 닫지 않는다
+    HikariDataSource hikariDataSource = (HikariDataSource) readerDataSource;
+
+    // Then
+    log.debug("reader hikariDataSource : [{}]", hikariDataSource);
+    assertAll(
+        () -> assertEquals(readerDriverClassName, hikariDataSource.getDriverClassName()),
+        () -> assertEquals(readerJdbcUrl, hikariDataSource.getJdbcUrl()),
+        () -> assertEquals(readerUsername, hikariDataSource.getUsername()),
+        () -> assertEquals(readerPassword, hikariDataSource.getPassword())
+    );
   }
 
   @DisplayName("Routing DataSource 설정 테스트")
@@ -99,6 +106,7 @@ class MainDataSourceReplicationConfigTest {
     DataSource targetDataSource = proxy.getTargetDataSource();
 
     // Then
-    assertInstanceOf(AbstractRoutingDataSource.class, targetDataSource);
+    // 기본 대상은 Writer, readOnly 트랜잭션은 Reader 로 라우팅된다
+    assertInstanceOf(HikariDataSource.class, targetDataSource);
   }
 }

@@ -9,6 +9,7 @@ import com.example.boilerplate.common.exception.ApiException;
 import com.example.boilerplate.common.type.ApiStatus;
 import com.example.boilerplate.domain.entity.TodoEntity;
 import com.example.boilerplate.domain.repository.TodoRepository;
+import com.example.boilerplate.support.IntegrationTestSupport;
 import com.example.boilerplate.todo.dto.TodoDto;
 import jakarta.persistence.EntityManager;
 import java.util.List;
@@ -37,7 +38,7 @@ import tools.jackson.databind.ObjectMapper;
 @ActiveProfiles("local")
 @Tag("integration")
 @SpringBootTest
-class TodoServiceTest {
+class TodoServiceTest extends IntegrationTestSupport {
 
   private static final long MEMBER_ID = 3L;
   private static final String TODO_TITLE_PREFIX = "할 일 제목";

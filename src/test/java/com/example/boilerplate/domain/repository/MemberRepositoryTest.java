@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.example.boilerplate.domain.entity.MemberEntity;
 import com.example.boilerplate.domain.entity.TodoEntity;
+import com.example.boilerplate.support.IntegrationTestSupport;
 import jakarta.persistence.EntityManager;
 import java.util.List;
 import java.util.Optional;
@@ -28,7 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
 @ActiveProfiles("local")
 @Tag("integration")
 @SpringBootTest
-class MemberRepositoryTest {
+class MemberRepositoryTest extends IntegrationTestSupport {
 
   private static final String TEST_NAME = "test01";
   private static final String TEST_EMAIL = "test01@gmail.com";

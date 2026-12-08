@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.example.boilerplate.common.type.ApiStatus;
 import com.example.boilerplate.sign.dto.SignDto;
+import com.example.boilerplate.support.IntegrationTestSupport;
 import java.util.UUID;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.DisplayName;
@@ -32,7 +33,7 @@ import tools.jackson.databind.ObjectMapper;
 @ActiveProfiles("local")
 @Tag("integration")
 @SpringBootTest
-class SignControllerTest {
+class SignControllerTest extends IntegrationTestSupport {
 
   private static final String SIGN_UP_URL = "/sign/signup";
   private static final String SIGN_IN_URL = "/sign/signin";

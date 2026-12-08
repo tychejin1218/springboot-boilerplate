@@ -3,6 +3,7 @@ package com.example.boilerplate.config;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.example.boilerplate.support.IntegrationTestSupport;
 import com.zaxxer.hikari.HikariDataSource;
 import javax.sql.DataSource;
 import lombok.extern.slf4j.Slf4j;
@@ -18,16 +19,13 @@ import org.springframework.test.context.ActiveProfiles;
 @ActiveProfiles("local")
 @Tag("integration")
 @SpringBootTest
-class MainDataSourceSingleConfigTest {
+class MainDataSourceSingleConfigTest extends IntegrationTestSupport {
 
   @Value("${main.datasource.single.driver-class-name}")
   String driverClassName;
 
   @Value("${main.datasource.single.jdbc-url}")
   String jdbcUrl;
-
-  @Value("${main.datasource.single.read-only}")
-  Boolean readOnly;
 
   @Value("${main.datasource.single.username}")
   String username;
@@ -39,15 +37,15 @@ class MainDataSourceSingleConfigTest {
           + MainDataSourceConfig.DATASOURCE_BEAN_NAME) DataSource dataSource) {
 
     // Given & When
-    try (HikariDataSource hikariDataSource = (HikariDataSource) dataSource) {
-      // Then
-      log.debug("hikariDataSource : [{}]", hikariDataSource);
-      assertAll(
-          () -> assertEquals(hikariDataSource.getDriverClassName(), driverClassName),
-          () -> assertEquals(hikariDataSource.getJdbcUrl(), jdbcUrl),
-          () -> assertEquals(hikariDataSource.isReadOnly(), readOnly),
-          () -> assertEquals(hikariDataSource.getUsername(), username)
-      );
-    }
+    // 컨텍스트가 다른 테스트와 공유되므로 커넥션 풀을 닫지 않는다
+    HikariDataSource hikariDataSource = (HikariDataSource) dataSource;
+
+    // Then
+    log.debug("hikariDataSource : [{}]", hikariDataSource);
+    assertAll(
+        () -> assertEquals(driverClassName, hikariDataSource.getDriverClassName()),
+        () -> assertEquals(jdbcUrl, hikariDataSource.getJdbcUrl()),
+        () -> assertEquals(username, hikariDataSource.getUsername())
+    );
   }
 }

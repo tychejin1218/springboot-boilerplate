@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import com.example.boilerplate.domain.entity.MemberEntity;
 import com.example.boilerplate.domain.entity.TodoEntity;
+import com.example.boilerplate.support.IntegrationTestSupport;
 import jakarta.persistence.EntityManager;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
@@ -25,7 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 @ActiveProfiles("local")
 @Tag("integration")
 @SpringBootTest
-class MemberSpecificationTest {
+class MemberSpecificationTest extends IntegrationTestSupport {
 
   private static final String TEST_NAME_PREFIX = "test";
 
@@ -70,7 +71,7 @@ class MemberSpecificationTest {
 
     // When
     List<MemberEntity> memberList = memberRepository.findAll(
-        MemberSpecification.likeEmail("gmail") // 그대로 유지 (중복 없음)
+        MemberSpecification.likeEmail("example")
     );
 
     // Then

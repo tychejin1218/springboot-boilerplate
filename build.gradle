@@ -47,6 +47,7 @@ dependencies {
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
     testImplementation 'org.springframework.security:spring-security-test'
+    testImplementation 'org.testcontainers:testcontainers'
     annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor'
 
     // SpringDoc OpenAPI
@@ -97,7 +98,7 @@ dependencies {
 }
 
 // 단위 테스트는 항상 실행한다.
-// @Tag("integration") 테스트는 로컬 MySQL(sample DB)과 Redis 클러스터에 실제로 접속하므로
+// @Tag("integration") 테스트는 Testcontainers 로 MySQL, Redis 컨테이너를 띄우므로(Docker 필요)
 // -Pintegration 옵션을 줄 때만 실행한다.
 // 예) ./gradlew test -Pintegration
 def integrationEnabled = project.hasProperty('integration')

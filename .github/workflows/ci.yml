@@ -1,4 +1,4 @@
-# CI: push / PR 시 컴파일 + Checkstyle + PMD + 단위 테스트 실행
+# CI: push / PR 시 컴파일 + Checkstyle + PMD + 단위·통합 테스트 실행
 name: CI
 
 on:
@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   build:
-    name: Build / Checkstyle / PMD / Unit Test
+    name: Build / Checkstyle / PMD / Test
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -34,10 +34,10 @@ jobs:
       - name: Set up Gradle (캐시 포함)
         uses: gradle/actions/setup-gradle@v4
 
-      # @Tag("integration") 테스트는 MySQL(sample DB)과 Redis 클러스터가 필요해 CI 에서는 실행하지 않는다
-      # (로컬에서 ./gradlew test -Pintegration 으로 실행)
+      # -Pintegration: @Tag("integration") 통합 테스트까지 실행한다
+      # 통합 테스트는 Testcontainers 로 MySQL, Redis 를 직접 띄운다 (러너에 Docker 기본 포함)
       - name: Build
-        run: ./gradlew build --no-daemon
+        run: ./gradlew build -Pintegration --no-daemon
 
       - name: Upload test results
         if: failure()

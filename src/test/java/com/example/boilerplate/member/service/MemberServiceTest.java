@@ -11,6 +11,7 @@ import com.example.boilerplate.common.type.ApiStatus;
 import com.example.boilerplate.domain.entity.MemberEntity;
 import com.example.boilerplate.domain.repository.MemberRepository;
 import com.example.boilerplate.member.dto.MemberDto;
+import com.example.boilerplate.support.IntegrationTestSupport;
 import jakarta.persistence.EntityManager;
 import java.util.List;
 import java.util.UUID;
@@ -36,7 +37,7 @@ import tools.jackson.databind.ObjectMapper;
 @Tag("integration")
 @SpringBootTest
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-class MemberServiceTest {
+class MemberServiceTest extends IntegrationTestSupport {
 
   private static final String MEMBER_EMAIL_PREFIX = "tester";
   private static final String MEMBER_NAME_PREFIX = "테스터";
@@ -75,8 +76,8 @@ class MemberServiceTest {
     void testGetMemberListSuccess() {
 
       // Given
-      String memberEmail = MEMBER_EMAIL_PREFIX + "1";
-      String memberName = MEMBER_NAME_PREFIX + "1";
+      String memberEmail = MEMBER_EMAIL_PREFIX + "_1";
+      String memberName = MEMBER_NAME_PREFIX + "_1";
       MemberDto.Request memberRequest = MemberDto.Request.of(memberEmail, memberName);
 
       // When
@@ -190,8 +191,8 @@ class MemberServiceTest {
 
       // Then
       assertAll(
-          () -> assertEquals(MEMBER_NAME_PREFIX, memberResponse.getName()),
-          () -> assertEquals(MEMBER_EMAIL_PREFIX, memberResponse.getEmail())
+          () -> assertEquals(memberName, memberResponse.getName()),
+          () -> assertEquals(memberEmail, memberResponse.getEmail())
       );
     }
 

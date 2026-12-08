@@ -14,6 +14,7 @@ import com.example.boilerplate.member.dto.MemberDto;
 import com.example.boilerplate.member.service.MemberService;
 import com.example.boilerplate.sign.dto.SignDto;
 import com.example.boilerplate.sign.service.SignService;
+import com.example.boilerplate.support.IntegrationTestSupport;
 import jakarta.persistence.EntityManager;
 import java.util.UUID;
 import lombok.extern.slf4j.Slf4j;
@@ -41,7 +42,7 @@ import tools.jackson.databind.ObjectMapper;
 @ActiveProfiles("local")
 @Tag("integration")
 @SpringBootTest
-class MemberControllerTest {
+class MemberControllerTest extends IntegrationTestSupport {
 
   private static final String MEMBER_BASE_URL = "/member";
   private static final String MEMBERS_BASE_URL = "/members";
@@ -49,7 +50,7 @@ class MemberControllerTest {
   private static final long MEMBER_ID_ADMIN = 1L;
   private static final String MEMBER_EMAIL_ADMIN = "admin@example.com";
   private static final String MEMBER_PASSWORD_ADMIN = "password1!";
-  private static final String MEMBER_NAME_ADMIN = "admin@example.com";
+  private static final String MEMBER_NAME_ADMIN = "관리자";
 
   private static final String MEMBER_EMAIL_PREFIX = "tester";
   private static final String MEMBER_NAME_PREFIX = "테스터";

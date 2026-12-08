@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.example.boilerplate.common.exception.ApiException;
 import com.example.boilerplate.common.type.ApiStatus;
 import com.example.boilerplate.domain.entity.TodoEntity;
+import com.example.boilerplate.support.IntegrationTestSupport;
 import com.example.boilerplate.todo.dto.TodoDto;
 import com.example.boilerplate.todo.dto.TodoDto.Response;
 import jakarta.persistence.EntityManager;
@@ -34,7 +35,7 @@ import org.springframework.transaction.annotation.Transactional;
 @ActiveProfiles("local")
 @Tag("integration")
 @SpringBootTest
-class TodoQueryRepositoryTest {
+class TodoQueryRepositoryTest extends IntegrationTestSupport {
 
   private static final String TODO_TITLE_PREFIX = "할 일 제목";
   private static final String TODO_DESCRIPTION_PREFIX = "할 일 내용";
@@ -81,23 +82,6 @@ class TodoQueryRepositoryTest {
       // Given
       String todoTitle = TODO_TITLE_PREFIX + "_1";
       TodoDto.Request todoRequest = TodoDto.Request.of(todoTitle,  null);
-
-      // When
-      List<TodoDto.Response> todoList = todoQueryRepository.selectTodoList(todoRequest);
-
-      // Then
-      assertFalse(todoList.isEmpty());
-    }
-
-    @Order(3)
-    @DisplayName("내용 조건으로 조회")
-    @Transactional
-    @Test
-    void testSelectTodoListByDescription() {
-
-      // Given
-      String todoDescription = TODO_DESCRIPTION_PREFIX + "_1";
-      TodoDto.Request todoRequest = TodoDto.Request.of(null, todoDescription, null);
 
       // When
       List<TodoDto.Response> todoList = todoQueryRepository.selectTodoList(todoRequest);

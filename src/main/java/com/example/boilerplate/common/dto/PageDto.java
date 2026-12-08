@@ -1,6 +1,7 @@
 package com.example.boilerplate.common.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -60,8 +61,7 @@ public class PageDto {
   }
 
   private List<Sort.Order> parseSortOrders(List<String> sorts) {
-    return sorts.stream()
-        .filter(Objects::nonNull) // Null 방지
+    return normalizeSorts(sorts).stream()
         .map(sortStr -> {
           String[] parts = sortStr.split(",");
           if (parts.length != EXPECTED_SORT_PARTS) {
@@ -75,5 +75,28 @@ public class PageDto {
           return new Sort.Order(sortDirection, property);
         })
         .collect(Collectors.toList());
+  }
+
+  /**
+   * 정렬 조건 정규화
+   *
+   * <p>쿼리 파라미터가 {@code sorts=title,desc} 하나뿐이면 스프링이 쉼표로 나눠
+   * {@code ["title", "desc"]} 로 바인딩하므로, 이 경우 두 개씩 묶어 {@code "title,desc"} 로 되돌림
+   *
+   * @param sorts 정렬 조건 리스트
+   * @return "필드명,방향" 형식의 정렬 조건 리스트
+   */
+  private List<String> normalizeSorts(List<String> sorts) {
+    List<String> values = sorts.stream().filter(Objects::nonNull).toList();
+    boolean splitByComma = values.size() % EXPECTED_SORT_PARTS == 0
+        && values.stream().noneMatch(value -> value.contains(","));
+    if (!splitByComma) {
+      return values;
+    }
+    List<String> merged = new ArrayList<>();
+    for (int i = 0; i < values.size(); i += EXPECTED_SORT_PARTS) {
+      merged.add(values.get(i) + "," + values.get(i + 1));
+    }
+    return merged;
   }
 }

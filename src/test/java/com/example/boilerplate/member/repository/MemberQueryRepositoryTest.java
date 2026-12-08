@@ -11,6 +11,7 @@ import com.example.boilerplate.domain.entity.MemberEntity;
 import com.example.boilerplate.domain.repository.MemberRepository;
 import com.example.boilerplate.domain.repository.TodoRepository;
 import com.example.boilerplate.member.dto.MemberDto;
+import com.example.boilerplate.support.IntegrationTestSupport;
 import jakarta.persistence.EntityManager;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
@@ -36,7 +37,7 @@ import org.springframework.transaction.annotation.Transactional;
 @ActiveProfiles("local")
 @Tag("integration")
 @SpringBootTest
-class MemberQueryRepositoryTest {
+class MemberQueryRepositoryTest extends IntegrationTestSupport {
 
   private static final String MEMBER_EMAIL_PREFIX = "tester";
   private static final String MEMBER_NAME_PREFIX = "테스트";

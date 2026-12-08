@@ -225,9 +225,12 @@ PMD는 코드 품질 유지 및 코드 스타일 규칙 적용을 위한 정적 
 
 ```bash
 ./gradlew build                # 컴파일 + Checkstyle + PMD + 단위 테스트
-./gradlew test -Pintegration   # 통합 테스트 포함 전체 실행
+./gradlew test -Pintegration   # 통합 테스트 포함 전체 실행 (Docker 필요)
 ```
 
 * 단위 테스트는 빌드할 때 항상 실행됩니다.
-* `@Tag("integration")` 이 붙은 `@SpringBootTest` 테스트는 `local` 프로파일의 MySQL(`sample` DB)과 Redis 클러스터에 실제로 접속합니다. 인프라를 띄운 뒤 `-Pintegration` 옵션으로 실행합니다.
-* GitHub Actions(`.github/workflows/ci.yml`)는 push 와 PR 마다 `./gradlew build` 를 실행합니다. 통합 테스트는 CI 에서 실행하지 않습니다.
+* `@Tag("integration")` 이 붙은 `@SpringBootTest` 테스트는 `-Pintegration` 옵션을 줄 때만 실행됩니다.
+* 통합 테스트는 Testcontainers 로 MySQL 과 Redis 클러스터(단일 노드) 컨테이너를 직접 띄웁니다. Docker 만 실행 중이면 되고, 로컬에 DB 나 Redis 를 따로 준비할 필요가 없습니다.
+* 스키마와 시드 데이터는 `src/main/resources/script/sample/` 의 `schema.sql`, `data.sql` 을 그대로 사용합니다.
+* 새 통합 테스트는 `IntegrationTestSupport` 를 상속하고 `@Tag("integration")` 을 붙입니다.
+* GitHub Actions(`.github/workflows/ci.yml`)는 push 와 PR 마다 `./gradlew build -Pintegration` 을 실행합니다.

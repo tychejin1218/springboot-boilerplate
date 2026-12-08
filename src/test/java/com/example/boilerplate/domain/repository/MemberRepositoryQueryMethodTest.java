@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 
 import com.example.boilerplate.domain.entity.MemberEntity;
 import com.example.boilerplate.domain.entity.TodoEntity;
+import com.example.boilerplate.support.IntegrationTestSupport;
 import java.util.List;
 import java.util.Optional;
 import lombok.extern.slf4j.Slf4j;
@@ -29,7 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
 @ActiveProfiles("local")
 @Tag("integration")
 @SpringBootTest
-class MemberRepositoryQueryMethodTest {
+class MemberRepositoryQueryMethodTest extends IntegrationTestSupport {
 
   private static final String TEST_NAME = "test01";
   private static final String TEST_EMAIL = "test01@gmail.com";

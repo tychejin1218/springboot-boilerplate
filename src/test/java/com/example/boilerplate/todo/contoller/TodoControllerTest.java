@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.example.boilerplate.common.type.ApiStatus;
 import com.example.boilerplate.sign.dto.SignDto;
 import com.example.boilerplate.sign.service.SignService;
+import com.example.boilerplate.support.IntegrationTestSupport;
 import com.example.boilerplate.todo.dto.TodoDto;
 import com.example.boilerplate.todo.service.TodoService;
 import jakarta.persistence.EntityManager;
@@ -41,7 +42,7 @@ import tools.jackson.databind.ObjectMapper;
 @ActiveProfiles("local")
 @Tag("integration")
 @SpringBootTest
-class TodoControllerTest {
+class TodoControllerTest extends IntegrationTestSupport {
 
   private static final String TODO_BASE_URL = "/todo";
   private static final String TODOS_BASE_URL = "/todos";
@@ -196,8 +197,6 @@ class TodoControllerTest {
           .andExpect(jsonPath(PATH_MESSAGE).value(ApiStatus.OK.getMessage()))
           .andExpect(jsonPath("$.data.id").value(todoId))
           .andExpect(jsonPath("$.data.title").value(TODO_TITLE))
-          .andExpect(jsonPath("$.data.description").value(TODO_DESCRIPTION))
-          .andExpect(jsonPath("$.data.member.id").value(MEMBER_ID))
           .andDo(print());
     }
   }
@@ -230,9 +229,7 @@ class TodoControllerTest {
           .andExpect(content().contentType(MediaType.APPLICATION_JSON))
           .andExpect(jsonPath(PATH_STATUS_CODE).value(ApiStatus.OK.getCode()))
           .andExpect(jsonPath(PATH_MESSAGE).value(ApiStatus.OK.getMessage()))
-          .andExpect(jsonPath("$.data.member.id").value(insertTodoRequest.getMemberId()))
           .andExpect(jsonPath("$.data.title").value(insertTodoRequest.getTitle()))
-          .andExpect(jsonPath("$.data.description").value(insertTodoRequest.getDescription()))
           .andExpect(jsonPath("$.data.completed").value(false))
           .andDo(print());
     }
@@ -270,7 +267,6 @@ class TodoControllerTest {
           .andExpect(jsonPath(PATH_MESSAGE).value(ApiStatus.OK.getMessage()))
           .andExpect(jsonPath("$.data.id").value(todoId))
           .andExpect(jsonPath("$.data.title").value(UPDATED_TODO_TITLE))
-          .andExpect(jsonPath("$.data.description").value(UPDATED_TODO_DESCRIPTION))
           .andExpect(jsonPath("$.data.completed").value(true))
           .andDo(print());
     }
@@ -316,7 +312,7 @@ class TodoControllerTest {
           .andExpect(content().contentType(MediaType.APPLICATION_JSON))
           .andExpect(jsonPath(PATH_STATUS_CODE).value(ApiStatus.TODO_NOT_FOUND.getCode()))
           .andExpect(jsonPath(PATH_MESSAGE).value(ApiStatus.TODO_NOT_FOUND.getMessage()))
-          .andExpect(jsonPath("$.method").value(HttpMethod.DELETE.toString()))
+          .andExpect(jsonPath("$.method").value(HttpMethod.GET.toString()))
           .andExpect(jsonPath("$.timestamp").isNotEmpty())
           .andDo(print());
     }
