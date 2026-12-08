@@ -41,7 +41,7 @@ public abstract class IntegrationTestSupport {
           "/docker-entrypoint-initdb.d/2-data.sql")
       .withExposedPorts(MYSQL_PORT)
       // 초기화용 임시 서버(port: 0)가 아닌 실제 서버가 뜰 때까지 대기
-      .waitingFor(Wait.forLogMessage(".*ready for connections.*port: 3306.*", 1));
+      .waitingFor(Wait.forLogMessage(".*mysqld: ready for connections.*port: 3306\\s.*", 1));
 
   private static final GenericContainer<?> REDIS = new GenericContainer<>("redis:7.0")
       .withCommand("redis-server", "--cluster-enabled", "yes")
