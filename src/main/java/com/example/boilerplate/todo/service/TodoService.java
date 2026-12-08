@@ -62,7 +62,7 @@ public class TodoService {
   @Transactional(readOnly = true)
   public TodoDto.Response getTodo(Long id) {
     TodoEntity todoEntity = getTodoEntity(id);
-    return modelMapper.map(todoEntity, TodoDto.Response.class);
+    return toResponse(todoEntity);
   }
 
   /**
@@ -82,7 +82,7 @@ public class TodoService {
 
     TodoEntity savedEntity = todoRepository.save(todoEntity);
 
-    return modelMapper.map(savedEntity, TodoDto.Response.class);
+    return toResponse(savedEntity);
   }
 
   /**
@@ -107,7 +107,7 @@ public class TodoService {
     }
 
     TodoEntity updatedEntity = todoRepository.save(todoEntity);
-    return modelMapper.map(updatedEntity, TodoDto.Response.class);
+    return toResponse(updatedEntity);
   }
 
   /**
@@ -120,7 +120,7 @@ public class TodoService {
   public TodoDto.Response deleteTodo(Long id) {
     TodoEntity todoEntity = getTodoEntity(id);
     todoRepository.delete(todoEntity);
-    return modelMapper.map(todoEntity, TodoDto.Response.class);
+    return toResponse(todoEntity);
   }
 
   /**
@@ -145,5 +145,20 @@ public class TodoService {
   private TodoEntity getTodoEntity(Long todoId) {
     return todoRepository.findById(todoId)
         .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, ApiStatus.TODO_NOT_FOUND));
+  }
+
+  /**
+   * 할 일 엔티티를 회원 정보가 포함된 Response DTO 로 변환
+   *
+   * @param todoEntity 할 일 엔티티
+   * @return 할 일 정보
+   */
+  private TodoDto.Response toResponse(TodoEntity todoEntity) {
+    TodoDto.Response response = modelMapper.map(todoEntity, TodoDto.Response.class);
+    if (todoEntity.getMemberId() != null) {
+      memberRepository.findById(todoEntity.getMemberId())
+          .ifPresent(member -> response.setMember(modelMapper.map(member, TodoDto.Member.class)));
+    }
+    return response;
   }
 }

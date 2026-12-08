@@ -3,11 +3,12 @@ package com.example.boilerplate.todo.repository;
 import com.example.boilerplate.common.constants.Constants;
 import com.example.boilerplate.common.exception.ApiException;
 import com.example.boilerplate.common.type.ApiStatus;
+import com.example.boilerplate.domain.entity.MemberEntity;
 import com.example.boilerplate.domain.entity.QMemberEntity;
 import com.example.boilerplate.domain.entity.QTodoEntity;
-import com.example.boilerplate.domain.entity.TodoEntity;
 import com.example.boilerplate.todo.dto.TodoDto;
 import com.querydsl.core.BooleanBuilder;
+import com.querydsl.core.Tuple;
 import com.querydsl.core.types.OrderSpecifier;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import java.util.List;
@@ -52,8 +53,9 @@ public class TodoQueryRepository {
     }
 
     // QueryDSL로 목록 조회
-    List<TodoEntity> todoEntityList = jpaQueryFactory
-        .selectFrom(todoEntity)
+    List<Tuple> tuples = jpaQueryFactory
+        .select(todoEntity, memberEntity)
+        .from(todoEntity)
         .leftJoin(memberEntity)
         .on(todoEntity.memberId.eq(memberEntity.id))
         .where(builder)
@@ -62,7 +64,7 @@ public class TodoQueryRepository {
         .fetch();
 
     // Entity -> DTO 변환
-    return toResponseList(todoEntityList);
+    return toResponseList(tuples, todoEntity, memberEntity);
   }
 
   /**
@@ -89,8 +91,9 @@ public class TodoQueryRepository {
     }
 
     // QueryDSL로 목록 조회
-    List<TodoEntity> todoEntityList = jpaQueryFactory
-        .selectFrom(todoEntity)
+    List<Tuple> tuples = jpaQueryFactory
+        .select(todoEntity, memberEntity)
+        .from(todoEntity)
         .leftJoin(memberEntity)
         .on(todoEntity.memberId.eq(memberEntity.id))
         .where(builder)
@@ -111,7 +114,7 @@ public class TodoQueryRepository {
         .fetchOne();
 
     // Entity -> DTO 변환
-    List<TodoDto.Response> todoList = toResponseList(todoEntityList);
+    List<TodoDto.Response> todoList = toResponseList(tuples, todoEntity, memberEntity);
 
     // Page 객체 반환
     return PageableExecutionUtils.getPage(todoList, pageRequest.pageRequest(), () -> totalCount);
@@ -160,14 +163,27 @@ public class TodoQueryRepository {
   }
 
   /**
-   * 할 일 엔티티 리스트를 Response DTO 리스트로 변환
+   * 조회 결과(할 일, 회원)를 회원 정보가 포함된 Response DTO 리스트로 변환
    *
-   * @param todoEntityList 변환할 할 일 엔티티 {@link TodoEntity} 리스트
+   * @param tuples       할 일과 회원을 함께 조회한 결과
+   * @param todoEntity   할 일 Q 타입
+   * @param memberEntity 회원 Q 타입
    * @return 변환된 {@link TodoDto.Response} 리스트
    */
-  private List<TodoDto.Response> toResponseList(List<TodoEntity> todoEntityList) {
-    return todoEntityList.stream()
-        .map(entity -> modelMapper.map(entity, TodoDto.Response.class))
+  private List<TodoDto.Response> toResponseList(
+      List<Tuple> tuples,
+      QTodoEntity todoEntity,
+      QMemberEntity memberEntity) {
+    return tuples.stream()
+        .map(tuple -> {
+          TodoDto.Response response =
+              modelMapper.map(tuple.get(todoEntity), TodoDto.Response.class);
+          MemberEntity member = tuple.get(memberEntity);
+          if (member != null) {
+            response.setMember(modelMapper.map(member, TodoDto.Member.class));
+          }
+          return response;
+        })
         .toList();
   }
 }

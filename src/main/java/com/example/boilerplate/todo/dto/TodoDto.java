@@ -1,7 +1,6 @@
 package com.example.boilerplate.todo.dto;
 
 import com.example.boilerplate.common.dto.PageDto;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 import lombok.AllArgsConstructor;
@@ -158,10 +157,9 @@ public class TodoDto {
 
     private Long id;
     private String title;
-    @JsonIgnore
     private String description;
     private Boolean completed;
-    @JsonIgnore
+    @Setter
     private TodoDto.Member member;
   }
 

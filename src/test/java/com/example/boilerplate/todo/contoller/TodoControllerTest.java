@@ -197,6 +197,10 @@ class TodoControllerTest extends IntegrationTestSupport {
           .andExpect(jsonPath(PATH_MESSAGE).value(ApiStatus.OK.getMessage()))
           .andExpect(jsonPath("$.data.id").value(todoId))
           .andExpect(jsonPath("$.data.title").value(TODO_TITLE))
+          .andExpect(jsonPath("$.data.description").value(TODO_DESCRIPTION))
+          .andExpect(jsonPath("$.data.member.id").value(MEMBER_ID))
+          .andExpect(jsonPath("$.data.member.name").isNotEmpty())
+          .andExpect(jsonPath("$.data.member.email").isNotEmpty())
           .andDo(print());
     }
   }
@@ -229,7 +233,9 @@ class TodoControllerTest extends IntegrationTestSupport {
           .andExpect(content().contentType(MediaType.APPLICATION_JSON))
           .andExpect(jsonPath(PATH_STATUS_CODE).value(ApiStatus.OK.getCode()))
           .andExpect(jsonPath(PATH_MESSAGE).value(ApiStatus.OK.getMessage()))
+          .andExpect(jsonPath("$.data.member.id").value(insertTodoRequest.getMemberId()))
           .andExpect(jsonPath("$.data.title").value(insertTodoRequest.getTitle()))
+          .andExpect(jsonPath("$.data.description").value(insertTodoRequest.getDescription()))
           .andExpect(jsonPath("$.data.completed").value(false))
           .andDo(print());
     }
@@ -267,6 +273,7 @@ class TodoControllerTest extends IntegrationTestSupport {
           .andExpect(jsonPath(PATH_MESSAGE).value(ApiStatus.OK.getMessage()))
           .andExpect(jsonPath("$.data.id").value(todoId))
           .andExpect(jsonPath("$.data.title").value(UPDATED_TODO_TITLE))
+          .andExpect(jsonPath("$.data.description").value(UPDATED_TODO_DESCRIPTION))
           .andExpect(jsonPath("$.data.completed").value(true))
           .andDo(print());
     }
