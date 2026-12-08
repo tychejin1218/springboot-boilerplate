@@ -27,10 +27,28 @@ Spring Boot를 기반으로 한 Boilerplate 프로젝트입니다. 개발 초기
 - **JDK**: 25
 - **Spring Boot**: 4.2.0
 - **Build Tool**: Gradle 9.3.0
-- **MySQL**: Docker 컨테이너에서 실행되며, 설정은 `docker.compose` 폴더에 `docker-compose.yml`에 정의
-- **Redis**: Docker 컨테이너에서 실행되며, 설정은 `docker.compose` 폴더에 `docker-compose.yml`에 정의
+- **MySQL**: Docker 컨테이너에서 실행 (`docker-compose.yml`, 호스트 포트 3306)
+- **Redis**: 단일 노드 Redis Cluster 를 Docker 컨테이너에서 실행 (`docker-compose.yml`, 호스트 포트 7001)
 - **샘플 데이터 파일 경로**: `script/sample/data.sql` 및 `schema.sql`
 - **로그 설정**: `logback-spring`을 사용하여 설정
+
+#### 로컬 실행
+
+`local` 프로파일은 `docker-compose.yml` 이 띄우는 MySQL, Redis Cluster 에 접속합니다.
+
+```bash
+# 인프라 실행 (최초 실행 시 schema.sql, data.sql 로 sample DB 와 시드 데이터 생성)
+docker compose up -d
+
+# 애플리케이션 실행 (http://localhost:9091/api, Swagger: /api/swagger-ui.html)
+./gradlew bootRun
+
+# 종료 + 데이터 삭제 (스키마와 시드 데이터를 다시 만들 때)
+docker compose down -v
+```
+
+- 시드 계정: `admin@example.com`, `user@example.com`, `tester@example.com`
+- 다른 보일러플레이트의 compose 도 호스트 3306 포트를 쓰므로 한 번에 한쪽만 띄웁니다.
 
 ---
 

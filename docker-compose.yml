@@ -1,0 +1,68 @@
+# local 프로파일(datasource-local.yml)이 접속하는 MySQL, Redis Cluster 를 띄운다.
+# docker compose up -d    : 인프라 실행 (MySQL 3306, Redis Cluster 7001)
+# docker compose down -v  : 종료 + 데이터 삭제 (스키마와 시드 데이터를 다시 만들 때)
+#
+# 다른 보일러플레이트의 compose 도 호스트 3306 포트를 쓰므로 한 번에 한쪽만 띄운다.
+# 프로젝트 이름을 지정해 디렉토리 이름이 같은 다른 보일러플레이트의 컨테이너와 섞이지 않게 한다.
+name: springboot-boilerplate-sample
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: springboot-boilerplate-sample-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      TZ: Asia/Seoul
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      # 최초 실행 시에만 적용: sample DB, sample 계정, 테이블 생성 후 시드 데이터 입력
+      - ./src/main/resources/script/sample/schema.sql:/docker-entrypoint-initdb.d/1-schema.sql
+      - ./src/main/resources/script/sample/data.sql:/docker-entrypoint-initdb.d/2-data.sql
+    # skip-character-set-client-handshake: 초기화 스크립트의 한글 시드 데이터가 깨지지 않게 한다
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --skip-character-set-client-handshake
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -proot"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # 단일 노드 Redis Cluster.
+  # 클러스터 클라이언트(Lettuce)는 노드가 알려 주는 주소로 다시 접속하므로,
+  # 호스트에서 접속하는 주소(127.0.0.1:7001)를 그대로 알리도록 설정한다.
+  redis:
+    image: redis:7.0
+    container_name: springboot-boilerplate-sample-redis
+    ports:
+      - "7001:7001"
+    volumes:
+      - redis_data:/data
+    command:
+      - redis-server
+      - --port 7001
+      - --cluster-enabled yes
+      - --cluster-announce-ip 127.0.0.1
+      - --cluster-announce-port 7001
+    healthcheck:
+      test: ["CMD", "redis-cli", "-p", "7001", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Redis 가 뜬 뒤 슬롯(0-16383)을 할당하고 종료하는 일회성 컨테이너. 이미 할당돼 있으면 그대로 둔다.
+  redis-cluster-init:
+    image: redis:7.0
+    container_name: springboot-boilerplate-sample-redis-init
+    depends_on:
+      redis:
+        condition: service_healthy
+    command: >
+      sh -c "redis-cli -h redis -p 7001 cluster addslotsrange 0 16383 || true"
+
+volumes:
+  mysql_data:
+  redis_data:
