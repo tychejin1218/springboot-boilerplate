@@ -1,5 +1,7 @@
 ## Spring Boot Backend Boilerplate
 
+[![CI](https://github.com/tychejin1218/springboot-boilerplate/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/tychejin1218/springboot-boilerplate/actions/workflows/ci.yml)
+
 ## 목차
 
 * [개요](#개요)
