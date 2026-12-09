@@ -1,3 +1,39 @@
+-- =============================================================================
+-- sample DB 초기화 (springboot-boilerplate 가 사용)
+--
+-- MySQL 컨테이너 최초 실행 시 자동으로 실행되고, 통합 테스트(Testcontainers)도 같은 파일을 쓴다.
+-- sample DB 와 sample 계정을 만들고, 테이블 생성 후 시드 데이터를 넣는다.
+--
+-- 이 파일은 네 보일러플레이트 저장소에 같은 내용으로 들어 있다. 한쪽을 고치면 나머지도 같이 고친다.
+-- =============================================================================
+
+CREATE DATABASE sample;
+CREATE USER 'sample'@'%' IDENTIFIED BY 'password1!';
+GRANT ALL PRIVILEGES ON sample.* TO 'sample'@'%' WITH GRANT OPTION;
+
+DROP TABLE IF EXISTS sample.todo;
+DROP TABLE IF EXISTS sample.member;
+
+CREATE TABLE sample.member (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '회원 ID (자동 증가값)',
+    email VARCHAR(50) UNIQUE COMMENT '회원 이메일 (유일값)',
+    password VARCHAR(100) COMMENT '회원 비밀번호 (암호화된 해시값 저장)',
+    name VARCHAR(50) COMMENT '회원 이름',
+    role VARCHAR(50) COMMENT '회원 역할 (예: 관리자, 일반 사용자)'
+) COMMENT='회원 정보 테이블';
+
+CREATE TABLE sample.todo (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '할 일 ID (자동 증가값)',
+    member_id BIGINT COMMENT '회원 ID (할 일을 추가한 회원)',
+    title VARCHAR(255) COMMENT '할 일 제목',
+    description TEXT COMMENT '할 일 내용',
+    completed BOOLEAN DEFAULT 0 NOT NULL COMMENT '할 일 완료 여부 (true: 완료, false: 미완료)',
+    CONSTRAINT fk_todo_member
+        FOREIGN KEY(member_id)
+            REFERENCES sample.member(id)
+            ON DELETE SET NULL
+) COMMENT='회원의 할 일 정보 테이블';
+
 insert
 into sample.member (email, name, password, role)
 values ('admin@example.com', '관리자', '$2a$10$Lwhekcxdlct9AJXV1JD3DO8/EIP7a73fqq80Lm9sbMbI.wQegv2ee',

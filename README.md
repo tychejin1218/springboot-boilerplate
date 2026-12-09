@@ -29,17 +29,20 @@ Spring Boot를 기반으로 한 Boilerplate 프로젝트입니다. 개발 초기
 - **JDK**: 25
 - **Spring Boot**: 4.2.0
 - **Build Tool**: Gradle 9.3.0
-- **MySQL**: Docker 컨테이너에서 실행 (`docker-compose.yml`, 호스트 포트 3306)
-- **Redis**: 단일 노드 Redis Cluster 를 Docker 컨테이너에서 실행 (`docker-compose.yml`, 호스트 포트 7001)
-- **샘플 데이터 파일 경로**: `script/sample/data.sql` 및 `schema.sql`
+- **MySQL**: Docker 컨테이너에서 실행 (`docker-compose.yml`, 호스트 포트 3306, `sample` DB)
+- **Redis**: Docker 컨테이너에서 실행 (`docker-compose.yml`, 호스트 포트 6379). `local` 은 단일 노드, `dev`/`stg`/`prd` 는 클러스터에 접속
+- **스키마와 샘플 데이터**: `docker/init-sample.sql`
 - **로그 설정**: `logback-spring`을 사용하여 설정
 
 #### 로컬 실행
 
-`local` 프로파일은 `docker-compose.yml` 이 띄우는 MySQL, Redis Cluster 에 접속합니다.
+`local` 프로파일은 `docker-compose.yml` 이 띄우는 MySQL, Redis 에 접속합니다.
+
+`docker-compose.yml` 과 `docker/init.sql`, `docker/init-sample.sql` 은 네 보일러플레이트(springboot, spring-webflux, kotlin-springboot, spring-react)가 같은 내용으로 함께 씁니다.
+어느 저장소에서 띄워도 같은 컨테이너를 쓰므로, 한 번 띄워 두면 네 프로젝트 모두 바로 실행됩니다. 앱 포트는 모두 9091 이라 한 번에 하나만 실행합니다.
 
 ```bash
-# 인프라 실행 (최초 실행 시 schema.sql, data.sql 로 sample DB 와 시드 데이터 생성)
+# 인프라 실행 (최초 실행 시 docker/ 의 SQL 로 DB 와 시드 데이터 생성)
 docker compose up -d
 
 # 애플리케이션 실행 (http://localhost:9091/api, Swagger: /api/swagger-ui.html)
@@ -50,7 +53,6 @@ docker compose down -v
 ```
 
 - 시드 계정: `admin@example.com`, `user@example.com`, `tester@example.com`
-- 다른 보일러플레이트의 compose 도 호스트 3306 포트를 쓰므로 한 번에 한쪽만 띄웁니다.
 
 ---
 
@@ -250,7 +252,7 @@ PMD는 코드 품질 유지 및 코드 스타일 규칙 적용을 위한 정적 
 
 * 단위 테스트는 빌드할 때 항상 실행됩니다.
 * `@Tag("integration")` 이 붙은 `@SpringBootTest` 테스트는 `-Pintegration` 옵션을 줄 때만 실행됩니다.
-* 통합 테스트는 Testcontainers 로 MySQL 과 Redis 클러스터(단일 노드) 컨테이너를 직접 띄웁니다. Docker 만 실행 중이면 되고, 로컬에 DB 나 Redis 를 따로 준비할 필요가 없습니다.
-* 스키마와 시드 데이터는 `src/main/resources/script/sample/` 의 `schema.sql`, `data.sql` 을 그대로 사용합니다.
+* 통합 테스트는 Testcontainers 로 MySQL 과 Redis 컨테이너를 직접 띄웁니다. Docker 만 실행 중이면 되고, 로컬에 DB 나 Redis 를 따로 준비할 필요가 없습니다.
+* 스키마와 시드 데이터는 docker compose 와 같은 `docker/init-sample.sql` 을 사용합니다.
 * 새 통합 테스트는 `IntegrationTestSupport` 를 상속하고 `@Tag("integration")` 을 붙입니다.
 * GitHub Actions(`.github/workflows/ci.yml`)는 push 와 PR 마다 `./gradlew build -Pintegration` 을 실행합니다.

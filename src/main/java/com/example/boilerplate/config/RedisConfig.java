@@ -8,7 +8,9 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
 import org.springframework.data.redis.connection.RedisClusterConfiguration;
+import org.springframework.data.redis.connection.RedisStandaloneConfiguration;
 import org.springframework.data.redis.connection.lettuce.LettuceClientConfiguration;
 import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -18,16 +20,40 @@ import org.springframework.data.redis.serializer.RedisSerializer;
 @Configuration
 public class RedisConfig {
 
-  @Value("${redis.cluster.nodes}")
-  private List<String> nodes;
-
   /**
-   * 클러스터 구성 및 클라이언트 설정을 포함한 LettuceConnectionFactory 빈을 생성
+   * 단일 노드 Redis 에 연결하는 LettuceConnectionFactory 빈을 생성 (local)
    *
+   * <p>로컬에서는 docker-compose.yml 이 띄우는 단일 노드 Redis 를 사용한다.
+   *
+   * @param host    Redis 호스트
+   * @param port    Redis 포트
+   * @param timeout 명령 타임아웃(ms)
    * @return LettuceConnectionFactory 객체
    */
   @Bean
-  public LettuceConnectionFactory lettuceConnectionFactory() {
+  @Profile("local")
+  public LettuceConnectionFactory standaloneLettuceConnectionFactory(
+      @Value("${redis.stand-alone.host}") String host,
+      @Value("${redis.stand-alone.port}") int port,
+      @Value("${redis.stand-alone.timeout}") int timeout) {
+
+    LettuceClientConfiguration clientConfig = LettuceClientConfiguration.builder()
+        .commandTimeout(Duration.ofMillis(timeout))
+        .build();
+
+    return new LettuceConnectionFactory(new RedisStandaloneConfiguration(host, port), clientConfig);
+  }
+
+  /**
+   * 클러스터 구성 및 클라이언트 설정을 포함한 LettuceConnectionFactory 빈을 생성 (dev, stg, prd)
+   *
+   * @param nodes 클러스터 노드 목록 (host:port)
+   * @return LettuceConnectionFactory 객체
+   */
+  @Bean
+  @Profile("!local")
+  public LettuceConnectionFactory lettuceConnectionFactory(
+      @Value("${redis.cluster.nodes}") List<String> nodes) {
 
     RedisClusterConfiguration clusterConfig = new RedisClusterConfiguration(nodes);
 

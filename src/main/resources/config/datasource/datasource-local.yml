@@ -24,8 +24,9 @@ main:
         format_sql: true
         use_sql_comments: true
 
-# Redis 설정
+# Redis 설정 (로컬은 단일 노드, dev/stg/prd 는 클러스터)
 redis:
-  cluster:
-    nodes:
-      127.0.0.1:7001
+  stand-alone:
+    host: localhost
+    port: 6379
+    timeout: 3000
