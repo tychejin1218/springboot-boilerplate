@@ -10,6 +10,7 @@
 * [필수 환경변수](#필수-환경변수)
 * [Profile](#profile)
 * [Package](#package)
+* [API](#api)
 * [Filename Prefix and Suffix](#Filename-Prefix-and-Suffix)
 * [Method Prefix and Suffix](#Method-Prefix-and-Suffix)
 * [Response Format](#Response-Format)
@@ -88,19 +89,16 @@ docker compose down -v
 * **Lombok**
     - `lombok`: 반복적인 코드를 줄이기 위한 어노테이션 제공 (compileOnly 및 테스트 조합 사용)
 
-* **MapStruct**
-    - `mapstruct`: 객체 간의 매핑을 지원
-    - `mapstruct-processor`: 컴파일 타임에 매핑 코드를 자동 생성
-
-* **Apache Commons**
-    - `commons-io`: Apache Commons IO 유틸리티
-    - `commons-lang3`: Apache Commons Lang 유틸리티
-    - `commons-text`: Apache Commons Text 유틸리티
-
 * **JJWT**
     - `jjwt-api`: JWT 기능 제공
     - `jjwt-impl`: JWT 구현체 라이브러리 (runtime 전용)
     - `jjwt-jackson`: JWT와 Jackson 통합 라이브러리 (runtime 전용)
+
+* **SpringDoc OpenAPI**
+    - `springdoc-openapi-starter-webmvc-ui`: Swagger UI 와 OpenAPI 문서 제공
+
+* **Testcontainers**
+    - `testcontainers`: 통합 테스트에서 MySQL, Redis 컨테이너 실행
 
 ---
 
@@ -121,27 +119,48 @@ docker compose down -v
 ### Profile
 
 * `application.yml`
-    * `spring.profiles.active`는 `local`, `dev`로 구분
+    * `spring.profiles.active`는 `local`, `dev`, `stg`, `prd`로 구분
     * `spring.profiles.active` 값에 따라서 import 목록을 구분
-        * `database-*.yml` - DataSource 설정
+        * `datasource-*.yml` - DataSource 설정
         * `environment-*.yml` - 환경 설정
 
 ---
 
 ### Package
 
-* **Controller** 관련된 클래스는 `com.example.boilerplate.*.controller` 하위에 작성
-* **Service** 관련된 클래스는 `com.example.boilerplate.*.service` 하위에 작성
-* **Dto** 관련된 클래스는 `com.example.boilerplate.*.dto` 하위에 작성
-* **Entity** 관련된 클래스는 `com.example.boilerplate.domain.entity` 하위에 작성
-* **Entity Repository** 관련된 클래스 및 인터페이스는 `com.example.boilerplate.domain.repository` 하위에 작성
-  → **Entity**와 직접적으로 연관된 클래스 및 인터페이스로, `JpaRepository` 등을 활용하여 기본적인 CRUD(저장, 조회, 수정, 삭제) 작업을 처리하는
-  경우
-* **Custom Repository** 관련된 클래스 및 인터페이스는 `com.example.boilerplate.*.repository` 하위에 작성  
-  → **복잡한 Query**를 처리하기 위한 클래스 및 인터페이스로, **QueryDSL**와 같이 조건이 많거나 동적 SQL 처리가 필요한 경우
-* **Mapper** 관련된 클래스는 `com.example.boilerplate.*.mapper` 하위에 작성, SQLMapper는 `resource.mapper.*` 하위에
-  작성
-* **Mapstruct** 관련된 인터페이스는 `com.example.boilerplate.*.mapstruct` 하위에 작성
+기본 패키지는 `com.example.api` 입니다. 기능(도메인)별 패키지 아래에 계층을 둡니다.
+
+* **Controller** 는 `com.example.api.*.controller` 하위에 작성. Swagger 문서는 같은 패키지의 `XXXControllerDocs` 인터페이스에 작성
+* **Service** 는 `com.example.api.*.service` 하위에 작성
+* **Dto** 는 `com.example.api.*.dto` 하위에 작성. 기능별 `XXXDto` 한 파일 안에 요청·응답을 중첩 클래스로 둠
+* **Entity** 는 `com.example.api.domain.entity` 하위에 작성. 클래스 이름에 `Entity` 접미사를 붙이지 않음 (`Member`, `Todo`)
+* **Entity Repository** 는 `com.example.api.domain.repository` 하위에 작성
+  → `JpaRepository` 로 기본적인 CRUD 를 처리하는 경우
+* **Custom Repository** 는 `com.example.api.*.repository` 하위에 작성
+  → **QueryDSL** 처럼 조건이 많거나 동적 SQL 처리가 필요한 경우
+* **Mapper** 는 `com.example.api.*.mapper` 하위에 작성, SQL 은 `resources/mapper/*` 하위에 작성
+* **공통** 코드는 `com.example.api.common` (응답, 예외, 상태 코드, 컴포넌트), 설정은 `com.example.api.config` 하위에 작성
+
+---
+
+### API
+
+컨텍스트 경로는 `/api` 입니다. 자원 경로는 복수형으로 쓰고, 수정·삭제 대상은 경로의 `{id}` 로 받습니다.
+
+| 메서드 | 경로 | 설명 | 인증 |
+|--------|------|------|------|
+| POST | `/auth/register` | 회원가입 | 불필요 |
+| POST | `/auth/login` | 로그인 (액세스 토큰 발급) | 불필요 |
+| GET | `/members`, `/members/paged`, `/members/{id}` | 회원 조회 | 필요 |
+| POST | `/members` | 회원 추가 | 필요 |
+| PUT | `/members/{id}` | 회원 수정 | 필요 |
+| DELETE | `/members/{id}` | 회원 삭제 | 필요 |
+| GET | `/todos`, `/todos/paged`, `/todos/{id}` | 할 일 조회 | 불필요 |
+| POST | `/todos` | 할 일 추가 | 불필요 |
+| PUT | `/todos/{id}` | 할 일 수정 | 불필요 |
+| DELETE | `/todos/{id}` | 할 일 삭제 | 불필요 |
+
+요청 예제는 `http/` 디렉터리에 있습니다 (IntelliJ HTTP Client).
 
 ---
 
@@ -154,7 +173,7 @@ docker compose down -v
 * `XXXDto`: 파라미터를 전달받기 위한 클래스
 * `XXXRepository`: `JpaRepository`를 상속받아 Entity의 기본적인 CRUD(저장, 조회, 수정, 삭제) 작업을 처리하거나, 복잡한 Query 처리를
   위한 메서드를 정의하는 클래스 및 인터페이스
-* `XXXMapStruct`: Entity와 Dto 간의 매핑을 위한 인터페이스
+* `XXXControllerDocs`: Swagger 문서를 위한 인터페이스 (`XXXController` 가 구현)
 * `XXXSpecification`: JPA Specification 사용하여 다중 조건을 구현하기 위한 클래스
 * `XXXMapper`: 저장 프로시저나 SQL문으로 객체를 연결하기 위한 클래스
 
@@ -185,42 +204,46 @@ docker compose down -v
 
 ### Response Format
 
-* `ExceptionAdvice.java` 는 공통 예외 처리를 관리하면, 예외 상황에 대해 적절한 HTTP 상태 코드를 설정하고 ErrorResponse 객체를 반환
-* 각 `*Controller` 클래스는 성공적인 요청에 대해 `BaseResponse` 객체로 응답을 반환
+* 각 `*Controller` 는 성공 응답을 `BaseResponse` 로 반환합니다. 페이징 응답의 `data` 는 `PageResponse` 입니다.
+* `ExceptionAdvice` 가 예외를 `ErrorResponse` 로 바꿔 반환합니다.
+* 예외는 `throw new ApiException(ApiStatus.TODO_NOT_FOUND)` 처럼 던집니다. HTTP 상태는 `ApiStatus` 에 묶여 있어 던지는 곳에서 지정하지 않습니다.
+
+```json
+{"statusCode": "OK", "message": "성공", "data": {"id": 1, "title": "..."}}
+```
+
+```json
+{"statusCode": "TODO_NOT_FOUND", "message": "존재하지 않는 할 일입니다.", "method": "GET", "path": "/api/todos/0", "timestamp": "20260101000000"}
+```
 
 ---
 
 ### Response Code
 
-#### 정상 코드
+`statusCode` 에는 `ApiStatus` enum 이름이 그대로 들어갑니다. 코드 하나는 항상 같은 HTTP 상태로 나갑니다.
 
-* `200`: 성공
-
-#### Custom Exception 오류 코드
-
-* 8xx: 기본 메시지는 동적으로 변경하여 응답
-    * `800`: 오류가 발생했습니다. 확인 후 다시 시도해주세요.
-    * `801`: 유효하지 않은 요청입니다.
-    * `802`: 허용되지 않은 요청입니다.
-    * `803`: 중복된 요청입니다.
-    * `804`: 존재하지 않는 정보입니다.
-    * `805`: 유효하지 않은 권한입니다.
-    * `806`: 이미 존재하는 이메일입니다.
-    * `807`: 존재하지 않는 회원 정보입니다.
-    * `808`: 할 일이 존재하지 않습니다.
-
-#### Exception Handler 오류 코드
-
-* 9xx: 기본 메시지는 동적으로 변경하여 응답
-    * `900`: 내부 오류가 발생했습니다. 확인 후 다시 시도해주세요.
-    * `901`: 파라미터가 유효하지 않습니다.
-    * `902`: 필수 파라미터가 누락되었습니다.
-    * `903`: 파라미터 유효성 검사에 실패했습니다.
-    * `904`: 파라미터 타입이 올바르지 않습니다.
-    * `905`: 요청한 URL을 찾을 수 없습니다.
-    * `906`: 지원하지 않는 메서드입니다.
-    * `907`: 지원되지 않는 미디어 타입입니다.
-    * `908`: 읽을 수 있는 요청 정보가 없습니다.
+| 코드 | HTTP | 메시지 |
+|------|------|--------|
+| `OK` | 200 | 성공 |
+| `SYSTEM_CUSTOM_EXCEPTION` | 400 | 오류가 발생했습니다. 확인 후 다시 시도해주세요. |
+| `VALIDATION_INVALID_REQUEST` | 400 | 유효하지 않은 요청입니다. |
+| `PERMISSION_FORBIDDEN` | 403 | 허용되지 않은 요청입니다. |
+| `RESOURCE_DUPLICATED` | 409 | 중복된 요청입니다. |
+| `RESOURCE_NOT_FOUND` | 404 | 존재하지 않는 정보입니다. |
+| `AUTH_UNAUTHORIZED` | 401 | 인증 정보가 유효하지 않습니다. 다시 로그인해주세요. |
+| `AUTH_LOGIN_FAILED` | 401 | 이메일 또는 비밀번호가 올바르지 않습니다. |
+| `MEMBER_NOT_FOUND` | 404 | 존재하지 않는 회원입니다. |
+| `MEMBER_EMAIL_DUPLICATED` | 409 | 이미 가입된 이메일입니다. |
+| `TODO_NOT_FOUND` | 404 | 존재하지 않는 할 일입니다. |
+| `SYSTEM_INTERNAL_ERROR` | 500 | 내부 오류가 발생했습니다. |
+| `VALIDATION_METHOD_ARGUMENT_INVALID` | 400 | 파라미터가 유효하지 않습니다. |
+| `VALIDATION_PARAMETER_MISSING` | 400 | 필수 파라미터가 누락되었습니다. |
+| `VALIDATION_CONSTRAINT_VIOLATED` | 400 | 파라미터 유효성 검사에 실패했습니다. |
+| `VALIDATION_PARAMETER_TYPE_MISMATCH` | 400 | 파라미터 타입이 올바르지 않습니다. |
+| `VALIDATION_MESSAGE_NOT_READABLE` | 400 | 읽을 수 있는 요청 정보가 없습니다. |
+| `SYSTEM_NO_HANDLER_FOUND` | 404 | 요청한 URL을 찾을 수 없습니다. |
+| `SYSTEM_METHOD_NOT_SUPPORTED` | 405 | 지원하지 않는 메서드입니다. |
+| `SYSTEM_MEDIA_TYPE_NOT_SUPPORTED` | 415 | 지원되지 않는 미디어 타입입니다. |
 
 ---
 
@@ -243,16 +266,20 @@ PMD는 코드 품질 유지 및 코드 스타일 규칙 적용을 위한 정적 
 * **Configuration**:
     * `config/pmd/custom-ruleset.xml`: PMD 규칙을 정의한 설정 파일입니다.
 
+Checkstyle 과 PMD 설정은 spring-react-boilerplate, spring-webflux-boilerplate 와 같은 파일을 씁니다 (한 줄 최대 120자).
+
 ### Test
 
 ```bash
 ./gradlew build                # 컴파일 + Checkstyle + PMD + 단위 테스트
 ./gradlew test -Pintegration   # 통합 테스트 포함 전체 실행 (Docker 필요)
+./gradlew clean test -Pintegration -Pcoverage   # JaCoCo 리포트(build/jacoco/html) + 라인 커버리지 60% 검증
 ```
 
 * 단위 테스트는 빌드할 때 항상 실행됩니다.
 * `@Tag("integration")` 이 붙은 `@SpringBootTest` 테스트는 `-Pintegration` 옵션을 줄 때만 실행됩니다.
 * 통합 테스트는 Testcontainers 로 MySQL 과 Redis 컨테이너를 직접 띄웁니다. Docker 만 실행 중이면 되고, 로컬에 DB 나 Redis 를 따로 준비할 필요가 없습니다.
 * 스키마와 시드 데이터는 docker compose 와 같은 `docker/init-sample.sql` 을 사용합니다.
+* 단언은 AssertJ(`assertThat`)로 쓰고, 테스트 메서드 이름은 `동작_조건` 형식(`getTodo_notFoundId`)으로 짓습니다.
 * 새 통합 테스트는 `IntegrationTestSupport` 를 상속하고 `@Tag("integration")` 을 붙입니다.
 * GitHub Actions(`.github/workflows/ci.yml`)는 push 와 PR 마다 `./gradlew build -Pintegration` 을 실행합니다.

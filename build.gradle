@@ -4,6 +4,7 @@ plugins {
     id 'java'
     id 'checkstyle'
     id 'pmd'
+    id 'jacoco'
 }
 
 group = 'com.example'
@@ -13,6 +14,10 @@ java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(25)
     }
+}
+
+jacoco {
+    toolVersion = "0.8.14"
 }
 
 jar {
@@ -88,9 +93,6 @@ dependencies {
     testCompileOnly 'org.projectlombok:lombok'
     testAnnotationProcessor 'org.projectlombok:lombok'
 
-    // ModelMapper
-    implementation 'org.modelmapper:modelmapper:3.2.2'
-
     // JJWT
     implementation 'io.jsonwebtoken:jjwt-api:0.12.6'
     runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.12.6'
@@ -103,10 +105,67 @@ dependencies {
 // 예) ./gradlew test -Pintegration
 def integrationEnabled = project.hasProperty('integration')
 
+// JaCoCo 리포트/검증은 coverage 옵션(-Pcoverage)을 줄 때만 실행한다.
+// 예) ./gradlew clean test -Pintegration -Pcoverage
+def coverageEnabled = project.hasProperty('coverage')
+def coverageMinimum = 0.60
+
+// 커버리지 측정에서 제외할 클래스 (설정/엔티티/DTO 등 비즈니스 로직이 아닌 코드)
+def coverageExcludes = [
+        "com/example/api/config/**",
+        "com/example/api/domain/entity/**",
+        "com/example/api/**/dto/**",
+        "com/example/api/ApiApplication.class"
+]
+
 tasks.withType(Test).configureEach {
     useJUnitPlatform {
         if (!integrationEnabled) {
             excludeTags 'integration'
+        }
+    }
+    if (coverageEnabled) {
+        finalizedBy jacocoTestReport
+    }
+}
+
+// 테스트 커버리지 리포트 생성
+jacocoTestReport {
+    onlyIf { coverageEnabled }
+    dependsOn test
+
+    afterEvaluate {
+        classDirectories.setFrom(files(classDirectories.files.collect {
+            fileTree(dir: it, exclude: coverageExcludes)
+        }))
+    }
+
+    reports {
+        html.required = true
+        html.outputLocation = layout.buildDirectory.dir("jacoco/html").get().asFile
+        xml.required = true
+        xml.outputLocation = layout.buildDirectory.file("jacoco/report.xml").get().asFile
+    }
+
+    finalizedBy jacocoTestCoverageVerification
+}
+
+// 커버리지 기준 미달 시 빌드 실패
+jacocoTestCoverageVerification {
+    onlyIf { coverageEnabled }
+
+    classDirectories.setFrom(files(classDirectories.files.collect {
+        fileTree(dir: it, exclude: coverageExcludes)
+    }))
+
+    violationRules {
+        rule {
+            element = 'BUNDLE'
+            limit {
+                counter = 'LINE'
+                value = 'COVEREDRATIO'
+                minimum = coverageMinimum
+            }
         }
     }
 }

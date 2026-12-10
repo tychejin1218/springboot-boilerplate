@@ -1,0 +1,20 @@
+### 회원가입
+POST http://localhost:9091/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "newbie@example.com",
+  "name": "새회원",
+  "password": "password1!"
+}
+
+### 로그인 (응답의 accessToken 을 아래 요청들이 사용)
+POST http://localhost:9091/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@example.com",
+  "password": "password1!"
+}
+
+> {% client.global.set("accessToken", response.body.data.accessToken); %}
