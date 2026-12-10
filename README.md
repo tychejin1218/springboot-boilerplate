@@ -29,7 +29,7 @@ Spring Boot를 기반으로 한 Boilerplate 프로젝트입니다. 개발 초기
 - **IDE**: IntelliJ IDEA 2024.2
 - **JDK**: 25
 - **Spring Boot**: 4.2.0
-- **Build Tool**: Gradle 9.3.0
+- **Build Tool**: Gradle 9.9.3
 - **MySQL**: Docker 컨테이너에서 실행 (`docker-compose.yml`, 호스트 포트 3306, `sample` DB)
 - **Redis**: Docker 컨테이너에서 실행 (`docker-compose.yml`, 호스트 포트 6379). `local` 은 단일 노드, `dev`/`stg`/`prd` 는 클러스터에 접속
 - **스키마와 샘플 데이터**: `docker/init-sample.sql`

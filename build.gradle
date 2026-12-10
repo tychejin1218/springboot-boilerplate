@@ -73,7 +73,7 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
 
     // MySQL
-    implementation 'com.mysql:mysql-connector-j:9.1.0'
+    runtimeOnly 'com.mysql:mysql-connector-j'
 
     // QueryDSL
     // 원본 com.querydsl 5.x 는 릴리스가 멈춰 Hibernate 7 대응이 늦어 OpenFeign 이 유지보수하는 포크로 교체한다.
