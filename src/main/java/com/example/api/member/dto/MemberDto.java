@@ -128,13 +128,6 @@ public class MemberDto {
     private Long id;
 
     @Schema(
-        name = "password",
-        example = "$2a$10$Lwhekcxdlct9AJXV1JD3DO8/EIP7a73fqq80Lm9sbMbI.wQegv2ee",
-        description = "회원의 암호화된 비밀번호",
-        requiredMode = Schema.RequiredMode.NOT_REQUIRED)
-    private String password;
-
-    @Schema(
         name = "name",
         example = "테스터",
         description = "회원 이름",
@@ -160,7 +153,6 @@ public class MemberDto {
     public static MemberDto.Response from(Member member) {
       return MemberDto.Response.builder()
           .id(member.getId())
-          .password(member.getPassword())
           .name(member.getName())
           .email(member.getEmail())
           .build();
