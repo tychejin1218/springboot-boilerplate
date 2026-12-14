@@ -19,9 +19,10 @@ import org.springframework.test.context.ActiveProfiles;
 @Slf4j
 @ActiveProfiles("dev")
 @Tag("integration")
-// dev 프로파일은 시크릿 기본값이 없으므로 테스트용 값을 직접 넣는다 (Jasypt 키는 local 기본값과 동일)
+// dev 프로파일은 시크릿·CORS 출처 기본값이 없으므로 테스트용 값을 직접 넣는다 (Jasypt 키는 local 기본값과 동일)
 @SpringBootTest(properties = {
     "jwt.secret-key=test-only-dummy-key-do-not-use-in-any-deployed-env-00000",
+    "cors.allowed-origins=http://localhost:5173",
     "jasypt.encryptor.password="
         + "gYnK0KZ/3UonUIRzdEHIWiy87fie0dZcIUrDH1KNK1zq24Dg2K18FftH/m1TCVoC"
 })

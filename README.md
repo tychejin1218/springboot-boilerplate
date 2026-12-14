@@ -160,6 +160,7 @@ src/main/resources/
 |---------|------|-------|-----------------|
 | `JWT_SECRET` | JWT 서명 키. 32바이트 이상 랜덤 Base64URL (예: `openssl rand -base64 48 \| tr '+/' '-_'`) | 더미 기본값 사용 가능 | 필수 (기본값 없음) |
 | `JASYPT_ENCRYPTOR_PASSWORD` | Jasypt 마스터 키 (`ENC(...)` 값 복호화) | 로컬 전용 기본값 사용 가능 | 필수 (없으면 기동 실패) |
+| `CORS_ALLOWED_ORIGINS` | CORS 허용 출처 (쉼표 구분) | 기본값 `http://localhost:5173,http://localhost:3000` | 필수 |
 
 > 이전 버전에서 커밋된 Jasypt 키와 JWT 키는 git 히스토리에 그대로 남아 있습니다.
 > 이 저장소를 실제 서비스에 쓴다면 키를 새로 생성하고, `datasource-*.yml` 의 `ENC(...)` 값도 새 키로 다시 암호화하세요.
@@ -192,12 +193,12 @@ src/main/resources/
 
 | 메서드 | 경로 | 설명 | 인증 필요 |
 |-------|------|------|---------|
-| GET | `/api/todos` | 할 일 목록 조회 | X |
-| GET | `/api/todos/paged` | 할 일 목록 페이징 조회 | X |
-| GET | `/api/todos/{id}` | 할 일 단건 조회 (Redis 캐시) | X |
-| POST | `/api/todos` | 할 일 추가 | X |
-| PUT | `/api/todos/{id}` | 할 일 수정 | X |
-| DELETE | `/api/todos/{id}` | 할 일 삭제 | X |
+| GET | `/api/todos` | 할 일 목록 조회 | O |
+| GET | `/api/todos/paged` | 할 일 목록 페이징 조회 | O |
+| GET | `/api/todos/{id}` | 할 일 단건 조회 (Redis 캐시) | O |
+| POST | `/api/todos` | 할 일 추가 | O |
+| PUT | `/api/todos/{id}` | 할 일 수정 | O |
+| DELETE | `/api/todos/{id}` | 할 일 삭제 | O |
 
 **인증 방식**: JWT Bearer Token (`Authorization: Bearer {accessToken}`)
 

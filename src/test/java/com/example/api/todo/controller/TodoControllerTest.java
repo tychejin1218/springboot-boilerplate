@@ -2,10 +2,12 @@ package com.example.api.todo.controller;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -29,6 +31,7 @@ import org.junit.jupiter.api.TestMethodOrder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
@@ -92,6 +95,43 @@ class TodoControllerTest extends IntegrationTestSupport {
         .email(MEMBER_EMAIL)
         .password(MEMBER_PASSWORD)
         .build()).getAccessToken();
+  }
+
+  @DisplayName("인증과 CORS")
+  @Nested
+  class TestSecurity {
+
+    @DisplayName("토큰 없이 할 일 API 를 호출하면 401 AUTH_UNAUTHORIZED")
+    @Test
+    void todos_withoutToken_unauthorized() throws Exception {
+      mockMvc.perform(get(TODOS_BASE_URL))
+          .andExpect(status().isUnauthorized())
+          .andExpect(jsonPath(PATH_STATUS_CODE).value(ApiStatus.AUTH_UNAUTHORIZED.getCode()));
+
+      mockMvc.perform(delete(TODOS_BASE_URL + "/1"))
+          .andExpect(status().isUnauthorized());
+    }
+
+    @DisplayName("허용된 출처의 사전 요청에는 CORS 헤더를 내려준다")
+    @Test
+    void preflight_allowedOrigin() throws Exception {
+      mockMvc.perform(options(TODOS_BASE_URL)
+              .header(HttpHeaders.ORIGIN, "http://localhost:5173")
+              .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "GET"))
+          .andExpect(status().isOk())
+          .andExpect(header().string(
+              HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, "http://localhost:5173"));
+    }
+
+    @DisplayName("허용되지 않은 출처의 사전 요청은 403")
+    @Test
+    void preflight_otherOrigin_forbidden() throws Exception {
+      mockMvc.perform(options(TODOS_BASE_URL)
+              .header(HttpHeaders.ORIGIN, "https://evil.example.com")
+              .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "GET"))
+          .andExpect(status().isForbidden())
+          .andExpect(header().doesNotExist(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN));
+    }
   }
 
   @TestMethodOrder(MethodOrderer.OrderAnnotation.class)

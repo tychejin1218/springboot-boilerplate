@@ -1,7 +1,9 @@
 package com.example.api.config.security;
 
+import java.util.Arrays;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -27,6 +29,10 @@ public class SecurityConfig {
 
   private final JwtTokenProvider jwtTokenProvider;
 
+  /** 허용할 출처 목록 (쉼표 구분). environment-*.yml 의 cors.allowed-origins */
+  @Value("${cors.allowed-origins}")
+  private String corsAllowedOrigins;
+
   /**
    * SecurityFilterChain을 설정하는 Bean을 생성
    *
@@ -49,8 +55,6 @@ public class SecurityConfig {
                 .requestMatchers("/api-docs/**", "/swagger-ui/**", "/swagger-ui.html")
                 .permitAll()
                 .requestMatchers("/auth/login", "/auth/register").permitAll()
-                // TODO: 임시로 허용
-                .requestMatchers("/todos/**").permitAll()
                 .requestMatchers("/admin").hasRole("ADMIN")
                 .requestMatchers("/user").hasRole("USER")
                 .anyRequest().authenticated()
@@ -80,12 +84,17 @@ public class SecurityConfig {
   /**
    * CorsConfigurationSource를 생성하는 Bean을 등록
    *
+   * <p>설정에 적힌 출처만 허용한다. 자격 증명을 허용하므로 모든 출처(*)는 쓰지 않는다
+   *
    * @return CORS 설정 객체
    */
   @Bean
   public CorsConfigurationSource corsConfigurationSource() {
     CorsConfiguration corsConfiguration = new CorsConfiguration();
-    corsConfiguration.setAllowedOriginPatterns(List.of("*"));
+    corsConfiguration.setAllowedOrigins(Arrays.stream(corsAllowedOrigins.split(","))
+        .map(String::trim)
+        .filter(origin -> !origin.isEmpty())
+        .toList());
     corsConfiguration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE"));
     corsConfiguration.setAllowedHeaders(List.of("*"));
     corsConfiguration.setAllowCredentials(true);
