@@ -55,27 +55,33 @@ public class OpenApiConfig {
   }
 
   /**
-   * 인증 관련 API 그룹을 생성하는 Bean
-   *
-   * <p>"/sign/**" 경로에 있는 API를 그룹화
+   * 인증 API 그룹을 생성하는 Bean
    *
    * @return GroupedOpenApi 객체
    */
   @Bean
-  public GroupedOpenApi signApi() {
-    return createGroupedApi("auth-api", "/sign/**");
+  public GroupedOpenApi authApi() {
+    return createGroupedApi("auth-api", "/auth/**", "/admin", "/user");
   }
 
   /**
-   * 샘플 API 그룹을 생성하는 Bean
-   *
-   * <p>"/sample/**" 경로에 있는 API를 그룹화
+   * 회원 API 그룹을 생성하는 Bean
    *
    * @return GroupedOpenApi 객체
    */
   @Bean
-  public GroupedOpenApi sampleApi() {
-    return createGroupedApi("sample-api", "/sample/**");
+  public GroupedOpenApi memberApi() {
+    return createGroupedApi("member-api", "/members/**");
+  }
+
+  /**
+   * 할 일 API 그룹을 생성하는 Bean
+   *
+   * @return GroupedOpenApi 객체
+   */
+  @Bean
+  public GroupedOpenApi todoApi() {
+    return createGroupedApi("todo-api", "/todos/**");
   }
 
   /**
@@ -84,13 +90,13 @@ public class OpenApiConfig {
    * <p>API 그룹 이름과 경로를 기반으로 GroupedOpenApi 객체를 반환
    *
    * @param groupName 그룹 이름
-   * @param path      매칭할 경로
+   * @param paths     매칭할 경로
    * @return GroupedOpenApi 객체
    */
-  private GroupedOpenApi createGroupedApi(String groupName, String path) {
+  private GroupedOpenApi createGroupedApi(String groupName, String... paths) {
     return GroupedOpenApi.builder()
         .group(groupName)
-        .pathsToMatch(path)
+        .pathsToMatch(paths)
         .packagesToScan(Constants.BASE_PACKAGE)
         .build();
   }

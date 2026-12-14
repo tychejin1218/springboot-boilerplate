@@ -66,17 +66,17 @@ springdoc:
 **위치**: `config/OpenApiConfig.java`
 
 - `customOpenApi()` — 문서 제목·버전, 서버 URL(`/api`), JWT Bearer 보안 스키마(`JWTAuth`)를 등록한다. Swagger 화면의 **Authorize** 에 `/auth/login` 으로 받은 액세스 토큰을 넣으면 인증이 필요한 API 를 호출할 수 있다
-- `GroupedOpenApi` 빈 — `createGroupedApi(그룹명, 경로)` 로 만든다
+- `GroupedOpenApi` 빈 — `createGroupedApi(그룹명, 경로...)` 로 만든다
 
 ```java
 @Bean
-public GroupedOpenApi signApi() {
-  return createGroupedApi("auth-api", "/sign/**");
+public GroupedOpenApi todoApi() {
+  return createGroupedApi("todo-api", "/todos/**");
 }
 ```
 
-> 현재 등록된 그룹은 `auth-api`(`/sign/**`), `sample-api`(`/sample/**`) 둘이고, 실제 API 경로(`/auth/**`, `/members/**`, `/todos/**`)와 맞지 않는다.
-> 그룹을 고치거나 추가할 때는 같은 방식으로 `createGroupedApi("{그룹명}-api", "/{경로}/**")` 를 쓴다.
+> 등록된 그룹은 `auth-api`(`/auth/**`, `/admin`, `/user`), `member-api`(`/members/**`), `todo-api`(`/todos/**`) 셋이다.
+> 그룹을 추가할 때는 같은 방식으로 `createGroupedApi("{그룹명}-api", "/{경로}/**")` 를 쓴다.
 
 Swagger 경로(`/api-docs/**`, `/swagger-ui/**`, `/swagger-ui.html`)는 `SecurityConfig` 에서 인증 없이 열려 있다.
 

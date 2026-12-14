@@ -170,10 +170,6 @@ jacocoTestCoverageVerification {
     }
 }
 
-clean {
-    delete file('src/main/generated')
-}
-
 // Checkstyle 설정
 checkstyle {
     configFile = file("${rootDir}/config/checkstyle/google-checkstyle.xml")

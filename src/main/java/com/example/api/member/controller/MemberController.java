@@ -39,7 +39,7 @@ public class MemberController implements MemberControllerDocs {
 
   @Override
   @GetMapping
-  public BaseResponse<List<MemberDto.Response>> getMembers(
+  public BaseResponse<List<MemberDto.Response>> getMemberList(
       @RequestParam(value = "email", required = false) String email,
       @RequestParam(value = "name", required = false) String name) {
     return BaseResponse.ok(memberService.getMemberList(MemberDto.Request.of(email, name)));
@@ -47,7 +47,7 @@ public class MemberController implements MemberControllerDocs {
 
   @Override
   @GetMapping("/paged")
-  public BaseResponse<PageResponse<MemberDto.Response>> getPagedMembers(
+  public BaseResponse<PageResponse<MemberDto.Response>> getPagedMemberList(
       @RequestParam(value = "email", required = false) String email,
       @RequestParam(value = "name", required = false) String name,
       @RequestParam(value = "page", required = false, defaultValue = "0") int page,

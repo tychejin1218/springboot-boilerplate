@@ -264,7 +264,6 @@ src/main/resources/
 | `insertXXX` | 저장 |
 | `updateXXX` | 수정 |
 | `deleteXXX` | 삭제 |
-| `buildXXX` | 빌더로 객체 생성 |
 
 **Mapper, Repository 메서드**
 

@@ -39,7 +39,7 @@ public class TodoController implements TodoControllerDocs {
 
   @Override
   @GetMapping
-  public BaseResponse<List<TodoDto.Response>> getTodos(
+  public BaseResponse<List<TodoDto.Response>> getTodoList(
       @RequestParam(value = "title", required = false) String title,
       @RequestParam(value = "completed", required = false) Boolean completed) {
     return BaseResponse.ok(todoService.getTodoList(TodoDto.Request.of(title, completed)));
@@ -47,7 +47,7 @@ public class TodoController implements TodoControllerDocs {
 
   @Override
   @GetMapping("/paged")
-  public BaseResponse<PageResponse<TodoDto.Response>> getPagedTodos(
+  public BaseResponse<PageResponse<TodoDto.Response>> getPagedTodoList(
       @RequestParam(value = "title", required = false) String title,
       @RequestParam(value = "description", required = false) String description,
       @RequestParam(value = "completed", required = false) Boolean completed,

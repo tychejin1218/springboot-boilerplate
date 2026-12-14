@@ -20,7 +20,7 @@ public interface TodoControllerDocs {
    * @return 할 일 목록
    */
   @Operation(summary = "할 일 목록 조회", description = "검색 조건에 맞는 할 일 목록을 아이디 내림차순으로 조회한다.")
-  BaseResponse<List<TodoDto.Response>> getTodos(
+  BaseResponse<List<TodoDto.Response>> getTodoList(
       String title,
       Boolean completed);
 
@@ -31,7 +31,7 @@ public interface TodoControllerDocs {
    */
   @Operation(summary = "할 일 목록 조회 (페이징)", description = "page 는 1부터 시작하며, 0 또는 생략하면 첫 페이지다.")
   @Parameter(name = "sorts", description = "정렬 조건 (필드명,방향)", example = "id,desc")
-  BaseResponse<PageResponse<TodoDto.Response>> getPagedTodos(
+  BaseResponse<PageResponse<TodoDto.Response>> getPagedTodoList(
       String title,
       String description,
       Boolean completed,

@@ -20,6 +20,7 @@ public class WebMvcConfig implements WebMvcConfigurer {
    */
   @Override
   public void addInterceptors(InterceptorRegistry interceptorRegistry) {
-    interceptorRegistry.addInterceptor(new SampleInterceptor()).addPathPatterns("/sample/**");
+    interceptorRegistry.addInterceptor(new SampleInterceptor())
+        .addPathPatterns("/members/**", "/todos/**");
   }
 }

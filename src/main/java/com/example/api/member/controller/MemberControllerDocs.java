@@ -20,7 +20,7 @@ public interface MemberControllerDocs {
    * @return 회원 목록
    */
   @Operation(summary = "회원 목록 조회", description = "검색 조건에 맞는 회원 목록을 아이디 내림차순으로 조회한다.")
-  BaseResponse<List<MemberDto.Response>> getMembers(
+  BaseResponse<List<MemberDto.Response>> getMemberList(
       String email,
       String name);
 
@@ -31,7 +31,7 @@ public interface MemberControllerDocs {
    */
   @Operation(summary = "회원 목록 조회 (페이징)", description = "page 는 1부터 시작하며, 0 또는 생략하면 첫 페이지다.")
   @Parameter(name = "sorts", description = "정렬 조건 (필드명,방향)", example = "id,desc")
-  BaseResponse<PageResponse<MemberDto.Response>> getPagedMembers(
+  BaseResponse<PageResponse<MemberDto.Response>> getPagedMemberList(
       String email,
       String name,
       int page,

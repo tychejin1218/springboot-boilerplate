@@ -26,13 +26,12 @@ Entity 는 접미사 없이 짓는다 (`Member`, `Todo`).
 | `insertXXX` | 저장 | `insertTodo()` |
 | `updateXXX` | 수정 | `updateTodo()` |
 | `deleteXXX` | 삭제 | `deleteTodo()` |
-| `buildXXX` | 빌더로 객체 생성 | |
 
-목록·페이징 조회 이름은 계층마다 아래처럼 쓰고 있다. 새 코드는 같은 계층의 기존 이름을 따른다.
+목록·페이징 조회 이름은 Controller 와 Service 가 같고, 데이터 접근 계층만 `select` 를 쓴다.
 
 | 계층 | 단건 | 목록 | 페이징 |
 |------|------|------|--------|
-| Controller | `getTodo` | `getTodos` | `getPagedTodos` |
+| Controller | `getTodo` | `getTodoList` | `getPagedTodoList` |
 | Service | `getTodo` | `getTodoList` | `getPagedTodoList` |
 | QueryDSL Repository | — | `selectTodoList` | `selectPagedTodoList` |
 | MyBatis Mapper | `selectMember` | `selectMembers` | — |

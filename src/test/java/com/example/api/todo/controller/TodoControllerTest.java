@@ -130,12 +130,12 @@ class TodoControllerTest extends IntegrationTestSupport {
   }
 
   @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-  @DisplayName("getPagedTodos - 페이징된 할 일 목록 조회")
+  @DisplayName("getPagedTodoList - 페이징된 할 일 목록 조회")
   @Nested
   class TestGetTodoLis {
 
     @Order(1)
-    @DisplayName("getPagedTodos - 페이징된 할 일 목록 조회 성공")
+    @DisplayName("getPagedTodoList - 페이징된 할 일 목록 조회 성공")
     @Transactional
     @Test
     void getPagedTodos_success() throws Exception {

@@ -1,14 +1,9 @@
 package com.example.api.common.interceptor;
 
-import com.example.api.common.constants.Constants;
-import jakarta.servlet.ServletInputStream;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
-import org.springframework.util.StreamUtils;
 import org.springframework.util.StringUtils;
 import org.springframework.web.servlet.HandlerInterceptor;
 
@@ -31,16 +26,8 @@ public class SampleInterceptor implements HandlerInterceptor {
     log.debug("[SAMPLE] Request URL - {} :: Start Time={}",
         request.getRequestURL().toString(), startTime);
 
-    if (Constants.GET.equals(request.getMethod())
-        && StringUtils.hasText(request.getQueryString())) {
+    if (StringUtils.hasText(request.getQueryString())) {
       log.debug("[SAMPLE] Request URL - Params:{}", request.getQueryString());
-    } else if (Constants.POST.equals(request.getMethod())) {
-      try (ServletInputStream inputStream = request.getInputStream()) {
-        String body = StreamUtils.copyToString(inputStream, StandardCharsets.UTF_8);
-        log.debug("[SAMPLE] Request URL - Body:{}", body);
-      } catch (IOException e) {
-        log.error("[SAMPLE] preHandle:", e);
-      }
     }
 
     return true;
