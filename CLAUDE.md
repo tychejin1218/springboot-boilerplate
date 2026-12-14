@@ -26,8 +26,8 @@ JDK 25 가 필요하다. `docker-compose.yml`, `docker/init.sql`, `docker/init-s
 
 `local` (기본) | `dev` | `stg` | `prd`
 
-- `config/datasource/datasource-{profile}.yml` — DataSource
-- `config/environment/environment-{profile}.yml` — JWT, Jasypt, Redis, Swagger
+- `config/datasource/datasource-{profile}.yml` — DataSource, Redis
+- `config/environment/environment-{profile}.yml` — JWT, Jasypt, Swagger
 
 ## 아키텍처
 
@@ -61,3 +61,36 @@ Controller → Service → Repository(QueryDSL) / Mapper(MyBatis) → Database
 - 단언은 AssertJ `assertThat`. 메서드 이름은 `동작_조건`(`getTodo_notFoundId`), `@DisplayName` 은 한글.
 - `@SpringBootTest` 테스트는 `IntegrationTestSupport` 를 상속하고 `@Tag("integration")` 을 붙인다.
   Testcontainers 가 MySQL, Redis 를 띄우며 스키마와 시드는 `docker/init-sample.sql` 을 쓴다.
+
+## Claude Code 자동화 도구
+
+### 스킬 (`/xxx`)
+
+| 스킬 | 역할 |
+|------|------|
+| `/crud <Entity 파일>` | `crud-generator` 에이전트로 DTO·Repository·Service·Controller·Test 생성 |
+| `/check [파일명]` | Google Style 포맷 정렬 + Checkstyle/PMD 정적 분석 |
+| `/test <파일명>` | 테스트 코드 생성 (Service·Controller·Repository 통합 테스트) |
+
+코드 리뷰, 설명, 리팩토링, 성능 점검, ControllerDocs 추가는 스킬 없이 말로 요청한다. 기준은 `.claude/rules/` 가 자동으로 로드된다.
+
+### 에이전트 — 대화 맥락에 따라 자동 호출
+
+| 에이전트 | 자동 호출 트리거 |
+|---------|---------------|
+| `debugger` | 에러 메시지·스택 트레이스 공유 시 |
+
+## 상세 규칙 (`.claude/rules/`)
+
+`.claude/rules/` 의 규칙은 해당 경로의 파일을 다룰 때 자동으로 로드된다.
+
+- [아키텍처](.claude/rules/architecture.md) | [네이밍](.claude/rules/naming-conventions.md) | [주석](.claude/rules/commenting.md) - 모든 Java 파일
+- [API 응답 & 예외](.claude/rules/api-response.md) - controller, service
+- [OpenAPI](.claude/rules/openapi.md) - controller, dto, OpenApiConfig
+- [데이터 접근](.claude/rules/data-access.md) - repository, mapper, MyBatis XML
+- [DB 네이밍 컨벤션](.claude/rules/db-conventions.md) - entity, SQL
+- [날짜/시간 처리](.claude/rules/datetime.md) - entity, dto, service
+- [설정 & 인프라](.claude/rules/configuration.md) - build.gradle, yml, config
+- [테스트](.claude/rules/testing.md) - src/test
+
+새 기능 패키지를 만드는 절차는 `/crud` 스킬 쪽에 둔다: [new-package-guide.md](.claude/skills/crud/new-package-guide.md)

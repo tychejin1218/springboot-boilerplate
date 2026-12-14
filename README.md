@@ -141,12 +141,12 @@ src/main/resources/
 ├── mapper/                                 # MyBatis SQL
 └── config/
     ├── datasource/
-    │   ├── datasource-local.yml            # 로컬 DB 설정 (Docker MySQL)
+    │   ├── datasource-local.yml            # 로컬 DB, Redis 설정 (Docker)
     │   ├── datasource-dev.yml
     │   ├── datasource-stg.yml
     │   └── datasource-prd.yml
     └── environment/
-        ├── environment-local.yml           # JWT, Jasypt, Redis, Swagger 설정
+        ├── environment-local.yml           # JWT, Jasypt, Swagger 설정
         ├── environment-dev.yml
         ├── environment-stg.yml
         └── environment-prd.yml
