@@ -2,6 +2,7 @@ package com.example.api.auth.controller;
 
 import com.example.api.auth.dto.AuthDto;
 import com.example.api.auth.service.AuthService;
+import com.example.api.common.dto.CustomUser;
 import com.example.api.common.response.BaseResponse;
 import io.swagger.v3.oas.annotations.Hidden;
 import jakarta.validation.Valid;
@@ -37,6 +38,20 @@ public class AuthController implements AuthControllerDocs {
   public BaseResponse<AuthDto.TokenResponse> login(
       @RequestBody @Valid AuthDto.LoginRequest request) {
     return BaseResponse.ok(authService.login(request));
+  }
+
+  @Override
+  @PostMapping("/auth/token/refresh")
+  public BaseResponse<AuthDto.TokenResponse> refresh(
+      @RequestBody @Valid AuthDto.RefreshRequest request) {
+    return BaseResponse.ok(authService.refresh(request));
+  }
+
+  @Override
+  @PostMapping("/auth/logout")
+  public BaseResponse<Void> logout(@AuthenticationPrincipal CustomUser user) {
+    authService.logout(user.getMember().getId());
+    return BaseResponse.ok();
   }
 
   /**

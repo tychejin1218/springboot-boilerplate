@@ -28,17 +28,38 @@ public class AuthDto {
     @Schema(description = "액세스 토큰 (Bearer)", example = "eyJhbGciOiJIUzI1NiJ9...")
     private String accessToken;
 
+    @Schema(description = "리프레시 토큰 (재발급용)", example = "eyJhbGciOiJIUzI1NiJ9...")
+    private String refreshToken;
+
     /**
      * 토큰 응답 생성
      *
-     * @param accessToken 액세스 토큰
+     * @param accessToken  액세스 토큰
+     * @param refreshToken 리프레시 토큰
      * @return TokenResponse
      */
-    public static TokenResponse of(String accessToken) {
+    public static TokenResponse of(String accessToken, String refreshToken) {
       return TokenResponse.builder()
           .accessToken(accessToken)
+          .refreshToken(refreshToken)
           .build();
     }
+  }
+
+  /**
+   * 토큰 재발급 요청
+   */
+  @Getter
+  @Setter
+  @Builder
+  @NoArgsConstructor
+  @AllArgsConstructor
+  @Schema(description = "토큰 재발급 요청")
+  public static class RefreshRequest {
+
+    @Schema(description = "로그인 또는 재발급으로 받은 리프레시 토큰", example = "eyJhbGciOiJIUzI1NiJ9...")
+    @NotBlank(message = "리프레시 토큰을 입력해주세요.")
+    private String refreshToken;
   }
 
   /**

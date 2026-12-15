@@ -17,4 +17,24 @@ Content-Type: application/json
   "password": "password1!"
 }
 
-> {% client.global.set("accessToken", response.body.data.accessToken); %}
+> {%
+  client.global.set("accessToken", response.body.data.accessToken);
+  client.global.set("refreshToken", response.body.data.refreshToken);
+%}
+
+### 토큰 재발급 (리프레시 토큰도 새 값으로 바뀐다)
+POST http://localhost:9091/api/auth/token/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+> {%
+  client.global.set("accessToken", response.body.data.accessToken);
+  client.global.set("refreshToken", response.body.data.refreshToken);
+%}
+
+### 로그아웃
+POST http://localhost:9091/api/auth/logout
+Authorization: Bearer {{accessToken}}

@@ -6,7 +6,8 @@ Spring Boot(MVC) 기반 REST API 보일러플레이트.
 - **Java 25** / **Spring Boot 4.2.0** / **Gradle 9.9.3**
 - **DB**: MySQL 8.0 - Read/Write 분리
 - **ORM/Query**: JPA + QueryDSL 7.7 (OpenFeign fork) + MyBatis 4.1.0
-- **캐시 / 인증**: Redis, JWT (JJWT 0.13.0) + Spring Security
+- **캐시 / 인증**: Redis, JWT (JJWT 0.13.0) + Spring Security (액세스·리프레시 토큰, 리프레시 토큰은 Redis 보관)
+- **운영**: Actuator (`/actuator/health`), 요청 추적 ID (`TraceIdFilter`, 로그의 `traceId`), Dockerfile
 - **코드 품질**: Checkstyle 12.3.1 (Google Style) + PMD 7.21.0 + JaCoCo 0.8.14
 
 ## 빌드 & 실행
@@ -27,7 +28,7 @@ JDK 25 가 필요하다. `docker-compose.yml`, `docker/init.sql`, `docker/init-s
 `local` (기본) | `dev` | `stg` | `prd`
 
 - `config/datasource/datasource-{profile}.yml` — DataSource, Redis
-- `config/environment/environment-{profile}.yml` — JWT, Jasypt, Swagger
+- `config/environment/environment-{profile}.yml` — JWT, Jasypt, CORS, Swagger
 
 ## 아키텍처
 

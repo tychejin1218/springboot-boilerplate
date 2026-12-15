@@ -24,4 +24,5 @@ paths:
 | Builder 패턴 | Lombok `@Builder`로 Entity/DTO 생성 |
 | 전역 예외 처리 | `@RestControllerAdvice`(`ExceptionAdvice`)로 중앙 집중 예외 처리 |
 | Enum 기반 상태 코드 | `ApiStatus`로 타입 안전 상태 관리 |
+| 요청 추적 | `TraceIdFilter` 가 MDC 에 `traceId` 를 넣고 응답 헤더 `X-Trace-Id` 로 돌려준다. 로그 패턴(`logback-spring.xml`)이 이 값을 찍는다 |
 | 캐시 | Controller 에서 `RedisComponent.getCacheOrDefault(...)` 로 단건 조회 캐시, 변경 시 `deleteKey(...)` 로 무효화 |

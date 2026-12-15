@@ -20,7 +20,8 @@ JWT 인증, Redis 캐시, JPA/QueryDSL/MyBatis 다중 데이터 접근, Read/Wri
 | 데이터베이스 | MySQL 8.0 (Read/Write 분리) |
 | ORM / 쿼리 | JPA + QueryDSL 7.7 (OpenFeign fork) + MyBatis 4.1.0 |
 | 캐시 | Redis 7.0 (`local` 은 단일 노드, `dev`/`stg`/`prd` 는 클러스터) |
-| 인증 | JWT (JJWT 0.13.0) + Spring Security |
+| 인증 | JWT (JJWT 0.13.0) + Spring Security, 액세스·리프레시 토큰 (리프레시 토큰은 Redis 보관) |
+| 운영 | Spring Boot Actuator (헬스 체크), 요청 추적 ID 로그, Dockerfile |
 | 설정 암호화 | Jasypt 6.0.0 (PBEWITHHMACSHA512ANDAES_256) |
 | API 문서 | SpringDoc OpenAPI 3.2.1 (Swagger UI) |
 | 코드 품질 | Checkstyle 12.3.1 (Google Style) + PMD 7.21.0 + JaCoCo 0.8.14 |
@@ -45,6 +46,7 @@ src/main/java/com/example/api/
 │   └── type/                # ApiStatus enum
 ├── config/                  # 설정 클래스
 │   ├── security/            # SecurityConfig, JwtAuthenticationFilter, JwtTokenProvider
+│   ├── web/                 # TraceIdFilter (요청 추적 ID)
 │   ├── JasyptConfig.java
 │   ├── MainDataSourceConfig.java
 │   ├── OpenApiConfig.java
@@ -118,6 +120,15 @@ docker compose up -d
 - 서버 포트: `9091`
 - Context-path: `/api`
 - 전체 base URL: `http://localhost:9091/api`
+- 헬스 체크: `http://localhost:9091/api/actuator/health`
+
+### 4. 컨테이너로 실행 (선택)
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.app.yml --profile app up -d --build
+```
+
+`Dockerfile` 로 이미지를 빌드해 공용 인프라와 같은 네트워크에서 `local` 프로파일로 띄웁니다. 포트는 9091 입니다.
 
 ---
 
@@ -146,7 +157,7 @@ src/main/resources/
     │   ├── datasource-stg.yml
     │   └── datasource-prd.yml
     └── environment/
-        ├── environment-local.yml           # JWT, Jasypt, Swagger 설정
+        ├── environment-local.yml           # JWT, Jasypt, CORS, Swagger 설정
         ├── environment-dev.yml
         ├── environment-stg.yml
         └── environment-prd.yml
@@ -176,7 +187,14 @@ src/main/resources/
 | 메서드 | 경로 | 설명 | 인증 필요 |
 |-------|------|------|---------|
 | POST | `/api/auth/register` | 회원가입 | X |
-| POST | `/api/auth/login` | 로그인 (액세스 토큰 발급) | X |
+| POST | `/api/auth/login` | 로그인 (액세스·리프레시 토큰 발급) | X |
+| POST | `/api/auth/token/refresh` | 토큰 재발급 (리프레시 토큰도 새 값으로 교체) | X |
+| POST | `/api/auth/logout` | 로그아웃 (리프레시 토큰 삭제) | O |
+
+- 액세스 토큰은 5분, 리프레시 토큰은 14일 동안 유효합니다 (`jwt.access-token-validity`, `jwt.refresh-token-validity`).
+- 리프레시 토큰은 회원별로 Redis 에 하나만 보관합니다. 재발급하면 이전 값은 쓸 수 없고, 다른 곳에서 다시 로그인해도 이전 값은 무효가 됩니다.
+- 리프레시 토큰으로는 API 를 호출할 수 없고, 액세스 토큰으로는 재발급받을 수 없습니다.
+- 로그아웃해도 이미 발급된 액세스 토큰은 만료될 때까지 유효합니다.
 
 ### 회원 API (`/api/members`)
 
@@ -274,6 +292,28 @@ src/main/resources/
 | `selectXXXCount` | 건수 조회 |
 | `insertXXX` / `insertXXXs` | 단일행 / 다중행 저장 |
 | `updateXXX` / `updateXXXs` | 단일행 / 다중행 수정 |
+
+---
+
+## 운영
+
+### 헬스 체크 (Actuator)
+
+| 경로 | 설명 | 인증 필요 |
+|------|------|---------|
+| `/api/actuator/health` | 상태(`UP`/`DOWN`). DB, Redis 연결을 함께 확인 | X |
+| `/api/actuator/info` | 애플리케이션 정보 | X |
+
+구성 요소별 상세는 인증된 요청에만 보여 주고, 그 밖의 Actuator 경로는 열지 않습니다.
+
+### 요청 추적 ID
+
+`TraceIdFilter` 가 요청마다 추적 ID 를 만들어 로그의 `[ ]` 자리에 찍고, 응답 헤더 `X-Trace-Id` 로 돌려줍니다.
+요청에 `X-Trace-Id` 헤더가 있고 형식(영숫자·하이픈 64자 이하)에 맞으면 그 값을 이어서 씁니다.
+
+```
+2026-01-01 10:00:00.000  INFO 12345 --- [nio-9091-exec-1] [3f2a9c1b7d4e5f60] c.e.api.todo.service.TodoService : ...
+```
 
 ---
 

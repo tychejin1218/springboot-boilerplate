@@ -16,6 +16,17 @@ server:
       rotate: true
     basedir: .
 
+# Actuator 설정 (/api/actuator/health, /api/actuator/info 만 공개)
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info
+  endpoint:
+    health:
+      # 구성 요소별 상세(DB, Redis)는 인증된 요청에만 보여준다
+      show-details: when-authorized
+
 # SPRING 설정
 spring:
   web:

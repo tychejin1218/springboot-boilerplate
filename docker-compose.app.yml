@@ -1,0 +1,20 @@
+# 앱 컨테이너. 공용 인프라(docker-compose.yml) 위에 얹어 쓴다.
+#   docker compose -f docker-compose.yml -f docker-compose.app.yml --profile app up -d --build   : 인프라 + 앱 컨테이너
+services:
+  app:
+    profiles: [app]
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: boilerplate-app
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      SERVER_PORT: 9091
+      # local 프로파일은 localhost 를 가리키므로 컨테이너 안에서는 compose 서비스명으로 재정의
+      MAIN_DATASOURCE_SINGLE_JDBC_URL: jdbc:mysql://mysql:3306/sample?serverTimezone=UTC&characterEncoding=UTF-8
+      REDIS_STAND_ALONE_HOST: redis
+    ports:
+      - "9091:9091"
+    depends_on:
+      - mysql
+      - redis

@@ -130,8 +130,10 @@ redis:
 ## 인증 (JWT + Spring Security)
 
 - `config/security/SecurityConfig` 에서 경로별 권한을 정한다. 목록에 없는 경로는 `anyRequest().authenticated()` 로 인증이 필요하다
-- 인증 없이 열려 있는 경로: `/auth/login`, `/auth/register`, `/todos/**`, Swagger(`/api-docs/**`, `/swagger-ui/**`, `/swagger-ui.html`)
+- 인증 없이 열려 있는 경로: `/auth/login`, `/auth/register`, `/auth/token/refresh`, `/actuator/health/**`, `/actuator/info`, Swagger(`/api-docs/**`, `/swagger-ui/**`, `/swagger-ui.html`)
 - `JwtAuthenticationFilter` 가 `Authorization: Bearer {accessToken}` 헤더를 검증한다
+- 토큰은 `type` 클레임(access/refresh)으로 구분한다. 리프레시 토큰은 회원별로 Redis(`BP:auth:refresh:{memberId}`)에 하나만 두고, 재발급 때 교체하고 로그아웃 때 지운다
+- 유효 기간: `jwt.access-token-validity`(5m), `jwt.refresh-token-validity`(14d)
 - 서명 키: `jwt.secret-key` (`JWT_SECRET` 환경변수로 주입. local 만 더미 기본값)
 - 필수 환경변수 목록은 `.env.example` 에 둔다
 
