@@ -82,7 +82,8 @@ public class TodoService {
         .memberId(memberEntity.getId())
         .title(insertTodoRequest.getTitle())
         .description(insertTodoRequest.getDescription())
-        .completed(insertTodoRequest.getCompleted())
+        // 요청에 completed 가 없으면 미완료로 등록한다 (컬럼이 NOT NULL)
+        .completed(Boolean.TRUE.equals(insertTodoRequest.getCompleted()))
         .build());
 
     return TodoDto.Response.from(savedEntity, memberEntity);

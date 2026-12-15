@@ -159,6 +159,19 @@ class TodoControllerTest extends IntegrationTestSupport {
           .andExpect(jsonPath("$.data.totalElements").value(0));
     }
 
+    @DisplayName("completed 없이 등록하면 미완료로 등록된다")
+    @Transactional
+    @Test
+    void insertTodo_withoutCompleted() throws Exception {
+      mockMvc.perform(post(TODOS_BASE_URL)
+              .header(AUTHORIZATION_HEADER, BEARER_TOKEN_PREFIX + token)
+              .contentType(MediaType.APPLICATION_JSON)
+              .content("{\"title\": \"" + TODO_TITLE + "\", \"description\": \"" + TODO_DESCRIPTION + "\"}"))
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$.data.completed").value(false))
+          .andExpect(jsonPath("$.data.member.id").value(MEMBER_ID));
+    }
+
     @DisplayName("요청 본문에 다른 회원 아이디를 넣어도 로그인 회원의 할 일로 등록된다")
     @Transactional
     @Test
