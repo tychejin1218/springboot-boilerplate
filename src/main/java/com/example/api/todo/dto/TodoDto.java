@@ -25,6 +25,8 @@ public class TodoDto {
   public static class Request {
 
     private Long id;
+    /** 이 회원의 할 일만 조회 (null 이면 제한 없음) */
+    private Long memberId;
     private String title;
     private Boolean completed;
 
@@ -52,6 +54,8 @@ public class TodoDto {
   @ToString(callSuper = true)
   public static class PageRequest extends PageDto {
 
+    /** 이 회원의 할 일만 조회 (null 이면 제한 없음) */
+    private Long memberId;
     private String title;
     private String description;
     private Boolean completed;

@@ -38,10 +38,12 @@ public class TodoQueryRepository {
   public List<TodoDto.Response> selectTodoList(TodoDto.Request todoRequest) {
 
     QTodo todoEntity = QTodo.todo;
-    QMember memberEntity = QMember.member;
 
     // 동적 조회 조건 생성
     BooleanBuilder builder = new BooleanBuilder();
+    if (todoRequest.getMemberId() != null) {
+      builder.and(todoEntity.memberId.eq(todoRequest.getMemberId()));
+    }
     if (StringUtils.hasText(todoRequest.getTitle())) {
       builder.and(todoEntity.title.contains(todoRequest.getTitle()));
     }
@@ -50,6 +52,7 @@ public class TodoQueryRepository {
     }
 
     // QueryDSL로 목록 조회
+    QMember memberEntity = QMember.member;
     List<Tuple> tuples = jpaQueryFactory
         .select(todoEntity, memberEntity)
         .from(todoEntity)
@@ -76,6 +79,9 @@ public class TodoQueryRepository {
 
     // 동적 조회 조건 생성
     BooleanBuilder builder = new BooleanBuilder();
+    if (pageRequest.getMemberId() != null) {
+      builder.and(todoEntity.memberId.eq(pageRequest.getMemberId()));
+    }
     if (StringUtils.hasText(pageRequest.getTitle())) {
       builder.and(todoEntity.title.contains(pageRequest.getTitle()));
     }

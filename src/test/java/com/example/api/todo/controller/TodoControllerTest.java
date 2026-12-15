@@ -102,7 +102,7 @@ class TodoControllerTest extends IntegrationTestSupport {
   @Nested
   class TestOwnership {
 
-    @DisplayName("다른 회원의 할 일을 수정·삭제하면 403 PERMISSION_FORBIDDEN")
+    @DisplayName("다른 회원의 할 일을 수정·삭제·조회하면 403 PERMISSION_FORBIDDEN")
     @Transactional
     @Test
     void updateAndDeleteTodo_notOwner_forbidden() throws Exception {
@@ -128,8 +128,35 @@ class TodoControllerTest extends IntegrationTestSupport {
 
       mockMvc.perform(get(TODOS_BASE_URL + "/" + todoId)
               .header(AUTHORIZATION_HEADER, BEARER_TOKEN_PREFIX + token))
+          .andExpect(status().isForbidden())
+          .andExpect(jsonPath(PATH_STATUS_CODE).value(ApiStatus.PERMISSION_FORBIDDEN.getCode()));
+    }
+
+    @DisplayName("목록 조회에는 로그인 회원의 할 일만 나온다")
+    @Transactional
+    @Test
+    void getTodoList_onlyOwn() throws Exception {
+
+      // Given: 다른 회원의 할 일 1건, 로그인 회원의 할 일 1건
+      String otherTitle = "다른 회원의 할 일";
+      todoService.insertTodo(
+          TodoDto.InsertRequest.of(OTHER_MEMBER_ID, otherTitle, TODO_DESCRIPTION));
+      Long ownTodoId = saveTodoAndReturnId(TODO_TITLE, TODO_DESCRIPTION);
+      clearPersistenceContext();
+
+      // When & Then
+      mockMvc.perform(get(TODOS_BASE_URL)
+              .header(AUTHORIZATION_HEADER, BEARER_TOKEN_PREFIX + token))
           .andExpect(status().isOk())
-          .andExpect(jsonPath("$.data.title").value(TODO_TITLE));
+          .andExpect(jsonPath("$.data[?(@.title == '" + otherTitle + "')]").isEmpty())
+          .andExpect(jsonPath("$.data[?(@.id == " + ownTodoId + ")]").isNotEmpty())
+          .andExpect(jsonPath("$.data[?(@.member.id != " + MEMBER_ID + ")]").isEmpty());
+
+      mockMvc.perform(get(TODOS_BASE_URL + "/paged")
+              .header(AUTHORIZATION_HEADER, BEARER_TOKEN_PREFIX + token)
+              .param("title", otherTitle))
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$.data.totalElements").value(0));
     }
 
     @DisplayName("요청 본문에 다른 회원 아이디를 넣어도 로그인 회원의 할 일로 등록된다")

@@ -42,34 +42,45 @@ public class TodoController implements TodoControllerDocs {
   @Override
   @GetMapping
   public BaseResponse<List<TodoDto.Response>> getTodoList(
+      @AuthenticationPrincipal CustomUser user,
       @RequestParam(value = "title", required = false) String title,
       @RequestParam(value = "completed", required = false) Boolean completed) {
-    return BaseResponse.ok(todoService.getTodoList(TodoDto.Request.of(title, completed)));
+    return BaseResponse.ok(todoService.getTodoList(TodoDto.Request.builder()
+        .memberId(user.getMember().getId())
+        .title(title)
+        .completed(completed)
+        .build()));
   }
 
   @Override
   @GetMapping("/paged")
   public BaseResponse<PageResponse<TodoDto.Response>> getPagedTodoList(
+      @AuthenticationPrincipal CustomUser user,
       @RequestParam(value = "title", required = false) String title,
       @RequestParam(value = "description", required = false) String description,
       @RequestParam(value = "completed", required = false) Boolean completed,
       @RequestParam(value = "page", required = false, defaultValue = "0") int page,
       @RequestParam(value = "size", required = false, defaultValue = "10") int size,
       @RequestParam(value = "sorts", required = false) List<String> sorts) {
-    Page<TodoDto.Response> paged = todoService.getPagedTodoList(
-        TodoDto.PageRequest.of(title, description, completed, page, size, sorts));
+    TodoDto.PageRequest pageRequest =
+        TodoDto.PageRequest.of(title, description, completed, page, size, sorts);
+    pageRequest.setMemberId(user.getMember().getId());
+    Page<TodoDto.Response> paged = todoService.getPagedTodoList(pageRequest);
     return BaseResponse.ok(PageResponse.of(
         paged.getContent(), paged.getTotalElements(), paged.getNumber(), paged.getSize()));
   }
 
   @Override
   @GetMapping("/{id}")
-  public BaseResponse<TodoDto.Response> getTodo(@PathVariable Long id) {
+  public BaseResponse<TodoDto.Response> getTodo(
+      @AuthenticationPrincipal CustomUser user,
+      @PathVariable Long id) {
+    Long memberId = user.getMember().getId();
     TodoDto.Response response = redisComponent.getCacheOrDefault(
-        CACHE_PREFIX + id,
+        cacheKey(memberId, id),
         new TypeReference<>() {
         },
-        () -> todoService.getTodo(id),
+        () -> todoService.getTodo(memberId, id),
         10, TimeUnit.MINUTES);
     return BaseResponse.ok(response);
   }
@@ -95,8 +106,9 @@ public class TodoController implements TodoControllerDocs {
       @AuthenticationPrincipal CustomUser user,
       @PathVariable Long id,
       @RequestBody TodoDto.UpdateRequest request) {
-    TodoDto.Response response = todoService.updateTodo(user.getMember().getId(), id, request);
-    evictCache(id);
+    Long memberId = user.getMember().getId();
+    TodoDto.Response response = todoService.updateTodo(memberId, id, request);
+    evictCache(memberId, id);
     return BaseResponse.ok(response);
   }
 
@@ -105,13 +117,19 @@ public class TodoController implements TodoControllerDocs {
   public BaseResponse<TodoDto.Response> deleteTodo(
       @AuthenticationPrincipal CustomUser user,
       @PathVariable Long id) {
-    TodoDto.Response response = todoService.deleteTodo(user.getMember().getId(), id);
-    evictCache(id);
+    Long memberId = user.getMember().getId();
+    TodoDto.Response response = todoService.deleteTodo(memberId, id);
+    evictCache(memberId, id);
     return BaseResponse.ok(response);
   }
 
-  private void evictCache(Long id) {
-    redisComponent.deleteKey(CACHE_PREFIX + id);
+  private void evictCache(Long memberId, Long id) {
+    redisComponent.deleteKey(cacheKey(memberId, id));
     redisComponent.deleteKey(LIST_CACHE_KEY);
+  }
+
+  /** 단건 캐시 키. 회원별로 나눠 다른 회원의 캐시가 응답으로 나가지 않게 한다 */
+  private String cacheKey(Long memberId, Long id) {
+    return CACHE_PREFIX + memberId + ":" + id;
   }
 }

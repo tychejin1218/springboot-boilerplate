@@ -55,14 +55,15 @@ public class TodoService {
   }
 
   /**
-   * 특정 할 일 조회
+   * 특정 할 일 조회 (등록한 회원만 가능)
    *
-   * @param id 할 일 아이디
+   * @param memberId 로그인 회원 아이디
+   * @param id       할 일 아이디
    * @return 할 일 상세 정보
    */
   @Transactional(readOnly = true)
-  public TodoDto.Response getTodo(Long id) {
-    return toResponse(getTodoEntity(id));
+  public TodoDto.Response getTodo(Long memberId, Long id) {
+    return toResponse(getOwnedTodoEntity(memberId, id));
   }
 
   /**

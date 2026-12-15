@@ -181,7 +181,7 @@ class TodoServiceTest extends IntegrationTestSupport {
       clearPersistenceContext();
 
       // When
-      TodoDto.Response todoResponse = todoService.getTodo(todoId);
+      TodoDto.Response todoResponse = todoService.getTodo(MEMBER_ID, todoId);
 
       // Then
       assertAll(
@@ -201,7 +201,7 @@ class TodoServiceTest extends IntegrationTestSupport {
 
       // When
       ApiException apiException = Assertions.assertThrows(
-          ApiException.class, () -> todoService.getTodo(notFoundId));
+          ApiException.class, () -> todoService.getTodo(MEMBER_ID, notFoundId));
 
       // Then
       assertAll(
@@ -232,7 +232,7 @@ class TodoServiceTest extends IntegrationTestSupport {
       clearPersistenceContext();
 
       // Then
-      TodoDto.Response savedTodoResponse = todoService.getTodo(todoResponse.getId());
+      TodoDto.Response savedTodoResponse = todoService.getTodo(MEMBER_ID, todoResponse.getId());
       assertAll(
           () -> assertThat(savedTodoResponse.getTitle()).isEqualTo(insertTodoRequest.getTitle()),
           () -> assertThat(savedTodoResponse.getDescription()).isEqualTo(insertTodoRequest.getDescription())
@@ -375,6 +375,49 @@ class TodoServiceTest extends IntegrationTestSupport {
           () -> assertThat(apiException.getApiStatus()).isEqualTo(ApiStatus.PERMISSION_FORBIDDEN),
           () -> assertThat(todoRepository.findById(todoId).orElseThrow().getTitle())
               .isEqualTo(TODO_TITLE_PREFIX)
+      );
+    }
+
+    @DisplayName("다른 회원이 단건 조회하면 PERMISSION_FORBIDDEN")
+    @Transactional
+    @Test
+    void getTodo_notOwner() {
+
+      // Given
+      Long todoId = saveTodoAndReturnId(TODO_TITLE_PREFIX, TODO_DESCRIPTION_PREFIX);
+      clearPersistenceContext();
+
+      // When
+      ApiException apiException = Assertions.assertThrows(ApiException.class,
+          () -> todoService.getTodo(OTHER_MEMBER_ID, todoId));
+
+      // Then
+      assertThat(apiException.getApiStatus()).isEqualTo(ApiStatus.PERMISSION_FORBIDDEN);
+    }
+
+    @DisplayName("목록 조회에 회원 아이디를 주면 그 회원의 할 일만 나온다")
+    @Transactional
+    @Test
+    void getTodoList_onlyOwn() {
+
+      // Given: MEMBER_ID 소유 1건
+      Long todoId = saveTodoAndReturnId(TODO_TITLE_PREFIX, TODO_DESCRIPTION_PREFIX);
+      clearPersistenceContext();
+
+      // When
+      List<TodoDto.Response> own = todoService.getTodoList(
+          TodoDto.Request.builder().memberId(MEMBER_ID).build());
+      List<TodoDto.Response> others = todoService.getTodoList(
+          TodoDto.Request.builder().memberId(OTHER_MEMBER_ID).build());
+      TodoDto.PageRequest pageRequest = TodoDto.PageRequest.of(null, null, null, 1, 100);
+      pageRequest.setMemberId(OTHER_MEMBER_ID);
+
+      // Then
+      assertAll(
+          () -> assertThat(own).extracting(TodoDto.Response::getId).contains(todoId),
+          () -> assertThat(others).extracting(TodoDto.Response::getId).doesNotContain(todoId),
+          () -> assertThat(todoService.getPagedTodoList(pageRequest).getContent())
+              .extracting(TodoDto.Response::getId).doesNotContain(todoId)
       );
     }
 

@@ -18,21 +18,25 @@ public interface TodoControllerDocs {
   /**
    * 할 일 목록 조회
    *
+   * @param user 로그인 회원
    * @return 할 일 목록
    */
-  @Operation(summary = "할 일 목록 조회", description = "검색 조건에 맞는 할 일 목록을 아이디 내림차순으로 조회한다.")
+  @Operation(summary = "할 일 목록 조회", description = "로그인 회원의 할 일 중 검색 조건에 맞는 할 일 목록을 아이디 내림차순으로 조회한다.")
   BaseResponse<List<TodoDto.Response>> getTodoList(
+      @Parameter(hidden = true) CustomUser user,
       String title,
       Boolean completed);
 
   /**
    * 페이징 처리된 할 일 목록 조회
    *
+   * @param user 로그인 회원
    * @return 페이징 처리된 할 일 목록
    */
-  @Operation(summary = "할 일 목록 조회 (페이징)", description = "page 는 1부터 시작하며, 0 또는 생략하면 첫 페이지다.")
+  @Operation(summary = "할 일 목록 조회 (페이징)", description = "로그인 회원의 할 일만 조회한다. page 는 1부터 시작하며, 0 또는 생략하면 첫 페이지다.")
   @Parameter(name = "sorts", description = "정렬 조건 (필드명,방향)", example = "id,desc")
   BaseResponse<PageResponse<TodoDto.Response>> getPagedTodoList(
+      @Parameter(hidden = true) CustomUser user,
       String title,
       String description,
       Boolean completed,
@@ -43,12 +47,13 @@ public interface TodoControllerDocs {
   /**
    * 할 일 단건 조회
    *
-   * @param id 할 일 아이디
+   * @param user 로그인 회원
+   * @param id   할 일 아이디
    * @return 할 일 정보
    */
-  @Operation(summary = "할 일 단건 조회")
+  @Operation(summary = "할 일 단건 조회", description = "등록한 회원만 조회할 수 있다.")
   @Parameter(name = "id", description = "할 일 아이디", example = "1")
-  BaseResponse<TodoDto.Response> getTodo(Long id);
+  BaseResponse<TodoDto.Response> getTodo(@Parameter(hidden = true) CustomUser user, Long id);
 
   /**
    * 할 일 추가
