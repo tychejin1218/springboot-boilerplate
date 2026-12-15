@@ -99,7 +99,8 @@ public class TodoDto {
   @ToString
   public static class InsertRequest {
 
-    @Schema(description = "회원 아이디", example = "1L")
+    @Schema(description = "회원 아이디. 서버가 로그인 회원으로 채우며 요청 값은 쓰지 않는다",
+        accessMode = Schema.AccessMode.READ_ONLY)
     private Long memberId;
 
     @Schema(description = "할 일 제목", example = "Spring Boot 기초 학습")

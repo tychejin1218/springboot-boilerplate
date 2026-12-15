@@ -11,6 +11,7 @@ import com.example.api.domain.repository.TodoRepository;
 import com.example.api.todo.dto.TodoDto;
 import com.example.api.todo.repository.TodoQueryRepository;
 import java.util.List;
+import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -87,16 +88,18 @@ public class TodoService {
   }
 
   /**
-   * 할 일 수정
+   * 할 일 수정 (등록한 회원만 가능)
    *
+   * @param memberId          로그인 회원 아이디
    * @param id                수정할 할 일 아이디
    * @param updateTodoRequest 수정할 할 일 정보
    * @return 수정된 할 일 정보
    */
   @Transactional
-  public TodoDto.Response updateTodo(Long id, TodoDto.UpdateRequest updateTodoRequest) {
+  public TodoDto.Response updateTodo(
+      Long memberId, Long id, TodoDto.UpdateRequest updateTodoRequest) {
 
-    Todo todoEntity = getTodoEntity(id);
+    Todo todoEntity = getOwnedTodoEntity(memberId, id);
 
     if (StringUtils.hasText(updateTodoRequest.getTitle())) {
       todoEntity.setTitle(updateTodoRequest.getTitle());
@@ -114,14 +117,15 @@ public class TodoService {
   }
 
   /**
-   * 할 일 삭제
+   * 할 일 삭제 (등록한 회원만 가능)
    *
-   * @param id 삭제할 할 일의 아이디
+   * @param memberId 로그인 회원 아이디
+   * @param id       삭제할 할 일의 아이디
    * @return 삭제된 할 일 정보
    */
   @Transactional
-  public TodoDto.Response deleteTodo(Long id) {
-    Todo todoEntity = getTodoEntity(id);
+  public TodoDto.Response deleteTodo(Long memberId, Long id) {
+    Todo todoEntity = getOwnedTodoEntity(memberId, id);
     todoRepository.delete(todoEntity);
     return toResponse(todoEntity);
   }
@@ -150,6 +154,23 @@ public class TodoService {
   private Todo getTodoEntity(Long todoId) {
     return todoRepository.findById(todoId)
         .orElseThrow(() -> new ApiException(ApiStatus.TODO_NOT_FOUND));
+  }
+
+  /**
+   * 로그인 회원이 등록한 할 일 엔티티 조회
+   *
+   * <p>할 일이 없으면 TODO_NOT_FOUND, 등록한 회원이 아니면 PERMISSION_FORBIDDEN
+   *
+   * @param memberId 로그인 회원 아이디
+   * @param todoId   할 일 아이디
+   * @return 할 일 엔티티
+   */
+  private Todo getOwnedTodoEntity(Long memberId, Long todoId) {
+    Todo todoEntity = getTodoEntity(todoId);
+    if (!Objects.equals(todoEntity.getMemberId(), memberId)) {
+      throw new ApiException(ApiStatus.PERMISSION_FORBIDDEN);
+    }
+    return todoEntity;
   }
 
   /**

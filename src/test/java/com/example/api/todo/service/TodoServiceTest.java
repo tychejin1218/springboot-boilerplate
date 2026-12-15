@@ -38,6 +38,7 @@ import tools.jackson.databind.ObjectMapper;
 class TodoServiceTest extends IntegrationTestSupport {
 
   private static final long MEMBER_ID = 3L;
+  private static final long OTHER_MEMBER_ID = 1L;
   private static final String TODO_TITLE_PREFIX = "할 일 제목";
   private static final String TODO_DESCRIPTION_PREFIX = "할 일 내용";
 
@@ -260,7 +261,7 @@ class TodoServiceTest extends IntegrationTestSupport {
 
       // When
       TodoDto.Response updatedTodoResponse = todoService.updateTodo(
-          existingTodoResponse.getId(), updateTodoRequest);
+          MEMBER_ID, existingTodoResponse.getId(), updateTodoRequest);
       clearPersistenceContext();
 
       // Then
@@ -288,7 +289,7 @@ class TodoServiceTest extends IntegrationTestSupport {
 
       // When
       ApiException apiException = Assertions.assertThrows(
-          ApiException.class, () -> todoService.updateTodo(0L, updateTodoRequest));
+          ApiException.class, () -> todoService.updateTodo(MEMBER_ID, 0L, updateTodoRequest));
 
       // Then
       assertAll(
@@ -351,6 +352,53 @@ class TodoServiceTest extends IntegrationTestSupport {
     }
   }
 
+  @DisplayName("소유자 검사 - 등록한 회원만 수정·삭제")
+  @Nested
+  class TestOwnership {
+
+    @DisplayName("다른 회원이 수정하면 PERMISSION_FORBIDDEN 이고 내용이 바뀌지 않는다")
+    @Transactional
+    @Test
+    void updateTodo_notOwner() {
+
+      // Given
+      Long todoId = saveTodoAndReturnId(TODO_TITLE_PREFIX, TODO_DESCRIPTION_PREFIX);
+      clearPersistenceContext();
+
+      // When
+      ApiException apiException = Assertions.assertThrows(ApiException.class,
+          () -> todoService.updateTodo(OTHER_MEMBER_ID, todoId,
+              TodoDto.UpdateRequest.of("남이 바꾼 제목", "남이 바꾼 내용", true)));
+
+      // Then
+      assertAll(
+          () -> assertThat(apiException.getApiStatus()).isEqualTo(ApiStatus.PERMISSION_FORBIDDEN),
+          () -> assertThat(todoRepository.findById(todoId).orElseThrow().getTitle())
+              .isEqualTo(TODO_TITLE_PREFIX)
+      );
+    }
+
+    @DisplayName("다른 회원이 삭제하면 PERMISSION_FORBIDDEN 이고 지워지지 않는다")
+    @Transactional
+    @Test
+    void deleteTodo_notOwner() {
+
+      // Given
+      Long todoId = saveTodoAndReturnId(TODO_TITLE_PREFIX, TODO_DESCRIPTION_PREFIX);
+      clearPersistenceContext();
+
+      // When
+      ApiException apiException = Assertions.assertThrows(ApiException.class,
+          () -> todoService.deleteTodo(OTHER_MEMBER_ID, todoId));
+
+      // Then
+      assertAll(
+          () -> assertThat(apiException.getApiStatus()).isEqualTo(ApiStatus.PERMISSION_FORBIDDEN),
+          () -> assertThat(todoRepository.findById(todoId)).isPresent()
+      );
+    }
+  }
+
   @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
   @DisplayName("deleteTodo - 할 일 삭제")
   @Nested
@@ -367,7 +415,7 @@ class TodoServiceTest extends IntegrationTestSupport {
       clearPersistenceContext();
 
       // When
-      todoService.deleteTodo(todoId);
+      todoService.deleteTodo(MEMBER_ID, todoId);
 
       // Then
       assertThat(todoRepository.findById(todoId).isEmpty()).isTrue();
@@ -384,7 +432,7 @@ class TodoServiceTest extends IntegrationTestSupport {
 
       // When
       ApiException apiException = Assertions.assertThrows(
-          ApiException.class, () -> todoService.deleteTodo(notFoundId));
+          ApiException.class, () -> todoService.deleteTodo(MEMBER_ID, notFoundId));
 
       // Then
       assertAll(
@@ -419,6 +467,7 @@ class TodoServiceTest extends IntegrationTestSupport {
   private Long saveTodoAndReturnId(String title, String description) {
     return todoRepository.save(
         Todo.builder()
+            .memberId(MEMBER_ID)
             .title(title)
             .description(description)
             .completed(false)
@@ -429,6 +478,7 @@ class TodoServiceTest extends IntegrationTestSupport {
   private TodoDto.Response saveTodoAndReturnResponse(String title, String description) {
     Todo todoEntity = todoRepository.save(
         Todo.builder()
+            .memberId(MEMBER_ID)
             .title(title)
             .description(description)
             .completed(false)

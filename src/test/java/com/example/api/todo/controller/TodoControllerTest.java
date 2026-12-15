@@ -59,6 +59,7 @@ class TodoControllerTest extends IntegrationTestSupport {
   private static final String UPDATED_TODO_DESCRIPTION = TODO_DESCRIPTION + " 수정";
 
   private static final long MEMBER_ID = 3L;
+  private static final long OTHER_MEMBER_ID = 1L;
   private static final String MEMBER_PASSWORD = "password1!";
   private static final String MEMBER_EMAIL = "tester@example.com";
 
@@ -95,6 +96,54 @@ class TodoControllerTest extends IntegrationTestSupport {
         .email(MEMBER_EMAIL)
         .password(MEMBER_PASSWORD)
         .build()).getAccessToken();
+  }
+
+  @DisplayName("소유자 검사")
+  @Nested
+  class TestOwnership {
+
+    @DisplayName("다른 회원의 할 일을 수정·삭제하면 403 PERMISSION_FORBIDDEN")
+    @Transactional
+    @Test
+    void updateAndDeleteTodo_notOwner_forbidden() throws Exception {
+
+      // Given: 로그인 회원(MEMBER_ID)이 아닌 회원의 할 일
+      Long todoId = todoService.insertTodo(
+          TodoDto.InsertRequest.of(OTHER_MEMBER_ID, TODO_TITLE, TODO_DESCRIPTION)).getId();
+      clearPersistenceContext();
+
+      // When & Then
+      mockMvc.perform(put(TODOS_BASE_URL + "/" + todoId)
+              .header(AUTHORIZATION_HEADER, BEARER_TOKEN_PREFIX + token)
+              .contentType(MediaType.APPLICATION_JSON)
+              .content(objectMapper.writeValueAsString(
+                  TodoDto.UpdateRequest.of(UPDATED_TODO_TITLE, UPDATED_TODO_DESCRIPTION, true))))
+          .andExpect(status().isForbidden())
+          .andExpect(jsonPath(PATH_STATUS_CODE).value(ApiStatus.PERMISSION_FORBIDDEN.getCode()));
+
+      mockMvc.perform(delete(TODOS_BASE_URL + "/" + todoId)
+              .header(AUTHORIZATION_HEADER, BEARER_TOKEN_PREFIX + token))
+          .andExpect(status().isForbidden())
+          .andExpect(jsonPath(PATH_STATUS_CODE).value(ApiStatus.PERMISSION_FORBIDDEN.getCode()));
+
+      mockMvc.perform(get(TODOS_BASE_URL + "/" + todoId)
+              .header(AUTHORIZATION_HEADER, BEARER_TOKEN_PREFIX + token))
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$.data.title").value(TODO_TITLE));
+    }
+
+    @DisplayName("요청 본문에 다른 회원 아이디를 넣어도 로그인 회원의 할 일로 등록된다")
+    @Transactional
+    @Test
+    void insertTodo_ignoresMemberIdInBody() throws Exception {
+      mockMvc.perform(post(TODOS_BASE_URL)
+              .header(AUTHORIZATION_HEADER, BEARER_TOKEN_PREFIX + token)
+              .contentType(MediaType.APPLICATION_JSON)
+              .content(objectMapper.writeValueAsString(
+                  TodoDto.InsertRequest.of(OTHER_MEMBER_ID, TODO_TITLE, TODO_DESCRIPTION))))
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$.data.member.id").value(MEMBER_ID));
+    }
   }
 
   @DisplayName("인증과 CORS")

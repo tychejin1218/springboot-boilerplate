@@ -2,6 +2,7 @@ package com.example.api.todo.controller;
 
 import com.example.api.common.component.RedisComponent;
 import com.example.api.common.constants.Constants;
+import com.example.api.common.dto.CustomUser;
 import com.example.api.common.response.BaseResponse;
 import com.example.api.common.response.PageResponse;
 import com.example.api.todo.dto.TodoDto;
@@ -11,6 +12,7 @@ import java.util.concurrent.TimeUnit;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -75,25 +77,35 @@ public class TodoController implements TodoControllerDocs {
   @Override
   @PostMapping
   public BaseResponse<TodoDto.Response> insertTodo(
+      @AuthenticationPrincipal CustomUser user,
       @RequestBody TodoDto.InsertRequest request) {
     redisComponent.deleteKey(LIST_CACHE_KEY);
-    return BaseResponse.ok(todoService.insertTodo(request));
+    // 요청 본문의 memberId 는 쓰지 않고 로그인 회원으로 등록한다
+    return BaseResponse.ok(todoService.insertTodo(TodoDto.InsertRequest.builder()
+        .memberId(user.getMember().getId())
+        .title(request.getTitle())
+        .description(request.getDescription())
+        .completed(request.getCompleted())
+        .build()));
   }
 
   @Override
   @PutMapping("/{id}")
   public BaseResponse<TodoDto.Response> updateTodo(
+      @AuthenticationPrincipal CustomUser user,
       @PathVariable Long id,
       @RequestBody TodoDto.UpdateRequest request) {
-    TodoDto.Response response = todoService.updateTodo(id, request);
+    TodoDto.Response response = todoService.updateTodo(user.getMember().getId(), id, request);
     evictCache(id);
     return BaseResponse.ok(response);
   }
 
   @Override
   @DeleteMapping("/{id}")
-  public BaseResponse<TodoDto.Response> deleteTodo(@PathVariable Long id) {
-    TodoDto.Response response = todoService.deleteTodo(id);
+  public BaseResponse<TodoDto.Response> deleteTodo(
+      @AuthenticationPrincipal CustomUser user,
+      @PathVariable Long id) {
+    TodoDto.Response response = todoService.deleteTodo(user.getMember().getId(), id);
     evictCache(id);
     return BaseResponse.ok(response);
   }

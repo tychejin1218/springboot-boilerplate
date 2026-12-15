@@ -196,9 +196,9 @@ src/main/resources/
 | GET | `/api/todos` | 할 일 목록 조회 | O |
 | GET | `/api/todos/paged` | 할 일 목록 페이징 조회 | O |
 | GET | `/api/todos/{id}` | 할 일 단건 조회 (Redis 캐시) | O |
-| POST | `/api/todos` | 할 일 추가 | O |
-| PUT | `/api/todos/{id}` | 할 일 수정 | O |
-| DELETE | `/api/todos/{id}` | 할 일 삭제 | O |
+| POST | `/api/todos` | 할 일 추가 (로그인 회원으로 등록) | O |
+| PUT | `/api/todos/{id}` | 할 일 수정 (등록한 회원만, 아니면 403) | O |
+| DELETE | `/api/todos/{id}` | 할 일 삭제 (등록한 회원만) | O |
 
 **인증 방식**: JWT Bearer Token (`Authorization: Bearer {accessToken}`)
 

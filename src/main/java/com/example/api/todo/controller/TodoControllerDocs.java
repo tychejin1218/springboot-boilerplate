@@ -1,5 +1,6 @@
 package com.example.api.todo.controller;
 
+import com.example.api.common.dto.CustomUser;
 import com.example.api.common.response.BaseResponse;
 import com.example.api.common.response.PageResponse;
 import com.example.api.todo.dto.TodoDto;
@@ -52,30 +53,35 @@ public interface TodoControllerDocs {
   /**
    * 할 일 추가
    *
+   * @param user    로그인 회원
    * @param request 추가할 할 일 정보
    * @return 추가된 할 일 정보
    */
-  @Operation(summary = "할 일 추가")
-  BaseResponse<TodoDto.Response> insertTodo(TodoDto.InsertRequest request);
+  @Operation(summary = "할 일 추가", description = "로그인 회원의 할 일로 등록한다.")
+  BaseResponse<TodoDto.Response> insertTodo(
+      @Parameter(hidden = true) CustomUser user, TodoDto.InsertRequest request);
 
   /**
    * 할 일 수정
    *
+   * @param user    로그인 회원
    * @param id      수정할 할 일 아이디
    * @param request 수정할 할 일 정보
    * @return 수정된 할 일 정보
    */
-  @Operation(summary = "할 일 수정", description = "값이 있는 필드만 수정한다.")
+  @Operation(summary = "할 일 수정", description = "값이 있는 필드만 수정한다. 등록한 회원만 수정할 수 있다.")
   @Parameter(name = "id", description = "할 일 아이디", example = "1")
-  BaseResponse<TodoDto.Response> updateTodo(Long id, TodoDto.UpdateRequest request);
+  BaseResponse<TodoDto.Response> updateTodo(
+      @Parameter(hidden = true) CustomUser user, Long id, TodoDto.UpdateRequest request);
 
   /**
    * 할 일 삭제
    *
-   * @param id 삭제할 할 일 아이디
+   * @param user 로그인 회원
+   * @param id   삭제할 할 일 아이디
    * @return 삭제된 할 일 정보
    */
-  @Operation(summary = "할 일 삭제")
+  @Operation(summary = "할 일 삭제", description = "등록한 회원만 삭제할 수 있다.")
   @Parameter(name = "id", description = "할 일 아이디", example = "1")
-  BaseResponse<TodoDto.Response> deleteTodo(Long id);
+  BaseResponse<TodoDto.Response> deleteTodo(@Parameter(hidden = true) CustomUser user, Long id);
 }

@@ -16,7 +16,6 @@ Authorization: Bearer {{accessToken}}
 Content-Type: application/json
 
 {
-  "memberId": 1,
   "title": "Spring Boot 기초 학습",
   "description": "Spring Boot 기본 개념, 설정 및 간단한 API 구현"
 }
