@@ -1,5 +1,5 @@
 plugins {
-    id 'org.springframework.boot' version '4.2.0'
+    id 'org.springframework.boot' version '4.2.1'
     id 'io.spring.dependency-management' version '1.1.7'
     id 'java'
     id 'checkstyle'
@@ -36,7 +36,7 @@ configurations {
 }
 
 ext {
-    querydslVersion = '7.7'
+    querydslVersion = '7.9'
 }
 
 repositories {
@@ -57,7 +57,7 @@ dependencies {
     annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor'
 
     // SpringDoc OpenAPI
-    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1'
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.3.1'
 
     // Javax Annotation
     implementation 'jakarta.annotation:jakarta.annotation-api'
@@ -67,7 +67,7 @@ dependencies {
     runtimeOnly 'org.springframework.boot:spring-boot-starter-tomcat'
 
     // Jasypt
-    implementation 'com.github.ulisesbocchio:jasypt-spring-boot-starter:6.0.0'
+    implementation 'com.github.ulisesbocchio:jasypt-spring-boot-starter:6.1.1'
 
     // Database
     implementation 'org.mybatis.spring.boot:mybatis-spring-boot-starter:4.1.0'
